@@ -51,33 +51,32 @@
     }
 }
 
-%typemap(in) Uint32 *ptab {
-    if (PyList_Check($input)) {
-        int size = PyList_Size($input);
-        int i = 0;
-        if (size!=256) {
-            PyErr_SetString(PyExc_ValueError,"Expecting a list of 256 integer");
-            return NULL;
-        }
-        $1 = (Uint32 *) malloc((size)*sizeof(Uint32));
-        for (i = 0; i < size; i++) {
-            PyObject *o = PyList_GetItem($input,i);
-            if (PyInt_Check(o))
-                $1[i] = (Uint32) PyInt_AsLong(PyList_GetItem($input,i));
-            else {
-                PyErr_SetString(PyExc_TypeError,"list must contain integer");
-                free($1);
-                return NULL;
-            }
-        }
-    } else {
-        PyErr_SetString(PyExc_TypeError,"not a list");
-        return NULL;
+%typemap(in) Uint32 *ptab (Uint32 values[256]) {
+    if (!PyList_Check($input)) {
+        PyErr_SetString(PyExc_TypeError, "expected a list");
+        SWIG_fail;
     }
-}
-
-%typemap(freearg) Uint32 *ptab {
-    free((Uint32 *) $1);
+    if (PyList_Size($input) != 256) {
+        PyErr_SetString(PyExc_ValueError, "expected 256 integers");
+        SWIG_fail;
+    }
+    for (int i = 0; i < 256; ++i) {
+        PyObject *item = PyList_GET_ITEM($input, i);
+        if (!PyLong_Check(item)) {
+            PyErr_SetString(PyExc_TypeError, "list must contain integers");
+            SWIG_fail;
+        }
+        unsigned long long value = PyLong_AsUnsignedLongLong(item);
+        if (PyErr_Occurred()) {
+            SWIG_fail;
+        }
+        if (value > UINT32_MAX) {
+            PyErr_SetString(PyExc_OverflowError, "value exceeds UINT32_MAX");
+            SWIG_fail;
+        }
+        values[i] = (Uint32) value;
+    }
+    $1 = values;
 }
 
 %typemap(in,numinputs=0) (PIX8 **outdata, Uint32 *len) (PIX8 * temp, Uint32 len) {
@@ -111,40 +110,24 @@
     }
 }
 
-%typemap(in) Uint32 *phisto {
-    int i;
-    
-    if (PyList_Check($input)) {
-        int size = PyList_Size($input);
-        if (size!=256) {
-            PyErr_SetString(PyExc_ValueError,"Expecting a list of 256 integer");
-            return NULL;
-        }
-        i = 0;
-        $1 = (Uint32 *) malloc((size)*sizeof(Uint32));
-        for (i = 0; i < size; i++) {
-            PyObject *o = PyList_GetItem($input,i);
-            if (PyInt_Check(o))
-                $1[i] = (Uint32) PyInt_AsLong(PyList_GetItem($input,i));
-            else {
-                PyErr_SetString(PyExc_TypeError,"list must contain integer");
-                free($1);
-                return NULL;
-            }
-        }
-    } else {
-        PyErr_SetString(PyExc_TypeError,"not a list");
-        return NULL;
-    }
-}
+%typemap(in) Uint32 *phisto = Uint32 *ptab;
 
 %typemap(argout) Uint32 *phisto {
     PyObject *o, *o1, *o2, *o3;
     int i;
     
     o = PyList_New(256);
+    if (!o) {
+        Py_XDECREF($result);
+        SWIG_fail;
+    }
     for(i=0;i<256;i++) {
-        o1 = PyInt_FromLong((long) $1[i]);
+        o1 = PyLong_FromUnsignedLong((unsigned long) $1[i]);
+        if (!o1) {
+            Py_DECREF(o);
+            Py_XDECREF($result);
+            SWIG_fail;
+        }
         PyList_SetItem(o,i,o1);
     }
     if ((!$result) || ($result == Py_None)) {

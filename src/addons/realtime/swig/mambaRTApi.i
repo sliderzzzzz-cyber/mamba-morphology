@@ -47,10 +47,8 @@
         for (i = 0; i < size; i++) {
             PyObject *o = PyList_GetItem($input,i);
             if (PyLong_Check(o)) {
-                $1[i] = (Uint32) PyLong_AsUnsignedLong(PyList_GetItem($input,i));
-            } else if(PyInt_Check(o)) {
-                $1[i] = (Uint32) PyInt_AsLong(PyList_GetItem($input,i));
-            }else {
+                $1[i] = (Uint32) PyLong_AsUnsignedLong(o);
+            } else {
                 PyErr_SetString(PyExc_TypeError,"list must contain integer");
                 free($1);
                 return NULL;
@@ -77,8 +75,8 @@
         $1 = (Uint8 *) malloc((size)*sizeof(Uint8));
         for (i = 0; i < size; i++) {
             PyObject *o = PyList_GetItem($input,i);
-            if (PyInt_Check(o))
-                $1[i] = (Uint8) PyInt_AsLong(PyList_GetItem($input,i));
+            if (PyLong_Check(o))
+                $1[i] = (Uint8) PyLong_AsLong(PyList_GetItem($input,i));
             else {
                 PyErr_SetString(PyExc_TypeError,"list must contain integer");
                 free($1);
@@ -101,7 +99,7 @@
 %typemap(argout) MBRT_eventcode *event_code {
     PyObject *o, *o2, *o3;
     
-    o = PyInt_FromLong((long) *$1);
+    o = PyLong_FromLong((long) *$1);
     if ((!$result) || ($result == Py_None)) {
         $result = o;
     } else {
