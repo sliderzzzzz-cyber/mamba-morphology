@@ -180,6 +180,7 @@ class TestMiscellaneous(unittest.TestCase):
         self.assertEqual(v, 1)
         
         im = Image.new("P", (256,256))
+        im.putpalette([level for level in range(256) for _ in range(3)])
         im.putpixel((128,128), 245)
         PIL2Mamba(im, self.im8_1)
         v = computeVolume(self.im8_1)
