@@ -1,0 +1,3 @@
+include src/python/swig/mambaApi.i
+recursive-include src/include *.h
+recursive-include src/c-std *.h
