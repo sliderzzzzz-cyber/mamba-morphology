@@ -118,6 +118,20 @@ class TestCopyBitPlane(unittest.TestCase):
             (x,y) = compare(self.im32_1, self.im32_2, self.im32_2)
             self.assertLess(x, 0)
 
+    def testCopyBitPlane31(self):
+        clear, set_bit = 0x12345678, 0x92345678
+        left, right = (0, 0), (1, 0)
+        self.im32_1.setPixel(clear, left)
+        self.im32_1.setPixel(set_bit, right)
+
+        for step, bit in enumerate((1, 1, 0, 0), 1):
+            with self.subTest(step=step, bit=bit):
+                self.im1_1.fill(bit)
+                copyBitPlane(self.im1_1, 31, self.im32_1)
+                expected = set_bit if bit else clear
+                self.assertEqual(self.im32_1.getPixel(left), expected)
+                self.assertEqual(self.im32_1.getPixel(right), expected)
+
     def testCopy_32_1(self):
         """Verifies the copy of 32-bit image bit plane into binary image"""
         (w,h) = self.im8_1.getSize()

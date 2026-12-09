@@ -190,13 +190,14 @@ static MB_errcode MB_ExtractBitPlane8to1(MB_Image *src, MB_Image *dest, Uint32 p
  */
 Uint32 SET_BIT_PLANE32(Uint32 value, Uint32 bitval, Uint32 pos)
 {
-    if ((bitval==0) && ((value&(1<<pos))!=0) ) {
+    const Uint32 mask = ((Uint32)1) << pos;
+    if ((bitval==0) && ((value&mask)!=0) ) {
         /* Unset the bit if set in value*/
-        return value-(1<<pos);
+        return value-mask;
     }
-    if ((bitval==1) && ((value&(1<<pos))==0) ) {
+    if ((bitval==1) && ((value&mask)==0) ) {
         /* Set the bit if not set in value*/
-        return value+(1<<pos);
+        return value+mask;
     }
     
     /* Other cases means that value is already */
