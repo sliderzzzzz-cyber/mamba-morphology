@@ -37,7 +37,7 @@ def _runDemo(demo, askGo):
         else:
             if prevLineWasExec:
                 if askGo:
-                    order = raw_input('#> Press enter to continue (or q then enter to quit)')
+                    order = input('#> Press enter to continue (or q then enter to quit)')
                     if order=='q':
                         return
                 else:

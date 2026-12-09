@@ -475,7 +475,7 @@ class Display2D(tk.Toplevel):
             x,y = options["at"]
             posx = float(x)/self.osize[0]
             self.canvas.xview_moveto(posx)
-            posy = float(y)/self.osize[0]
+            posy = float(y)/self.osize[1]
             self.canvas.yview_moveto(posy)
             
     def hide(self):

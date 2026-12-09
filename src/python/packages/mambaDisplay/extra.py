@@ -223,14 +223,14 @@ class _imageThreshold(tk.Toplevel):
             # Mouse wheel under Windows
             if event.delta>0:
                 # ZOOM IN
-                for i in range(abs(event.delta)/120):
+                for i in range(abs(event.delta)//120):
                     if self.zoom<=0.25:
                         self.setZoom(self.zoom*2)
                     else:
                         self.setZoom(self.zoom+0.25)
             else:
                 # ZOOM OUT
-                for i in range(abs(event.delta)/120):
+                for i in range(abs(event.delta)//120):
                     if self.zoom<=0.25:
                         zoom = self.zoom/2
                         if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
@@ -535,14 +535,14 @@ class _imageSegment(tk.Toplevel):
             # Mouse wheel under windows
             if event.delta>0:
                 # ZOOM IN
-                for i in range(abs(event.delta)/120):
+                for i in range(abs(event.delta)//120):
                     if self.zoom<=0.25:
                         self.setZoom(self.zoom*2)
                     else:
                         self.setZoom(self.zoom+0.25)
             else:
                 # ZOOM OUT
-                for i in range(abs(event.delta)/120):
+                for i in range(abs(event.delta)//120):
                     if self.zoom<=0.25:
                         zoom = self.zoom/2
                         if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
@@ -850,14 +850,14 @@ class _imageSuperpose(tk.Toplevel):
             # Mouse wheel under Windows
             if event.delta>0:
                 # ZOOM IN
-                for i in range(abs(event.delta)/120):
+                for i in range(abs(event.delta)//120):
                     if self.zoom<=0.25:
                         self.setZoom(self.zoom*2)
                     else:
                         self.setZoom(self.zoom+0.25)
             else:
                 # ZOOM OUT
-                for i in range(abs(event.delta)/120):
+                for i in range(abs(event.delta)//120):
                     if self.zoom<=0.25:
                         zoom = self.zoom/2
                         if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
