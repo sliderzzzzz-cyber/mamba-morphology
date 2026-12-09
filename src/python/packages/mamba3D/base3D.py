@@ -113,7 +113,7 @@ class image3DMb:
                 # -> image3DMb(path, depth)
                 self.seq = []
                 self.depth = args[1]
-                self.load(args[0])
+                self.load(args[0], rgbfilter=self.rgbfilter)
             else:
                 # -> image3DMb(im3D, depth)
                 self._createSeq(args[0].width, args[0].height, args[1], args[0].length)

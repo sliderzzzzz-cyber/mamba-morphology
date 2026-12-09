@@ -14,6 +14,7 @@ import random
 import os
 import shutil
 import glob
+from tempfile import TemporaryDirectory
 from PIL import Image
 
 class TestBase3D(unittest.TestCase):
@@ -127,6 +128,27 @@ class TestBase3D(unittest.TestCase):
         self.assertEqual(seq.getDepth(), 1)
         self.assertEqual(seq.getSize(), (wc,hc,li))
         
+    def testImage3DMbConstructorRGBFilter(self):
+        size = (64, 4)
+        colors = ((100, 150, 200), (20, 80, 40))
+        with TemporaryDirectory() as path:
+            for index, color in enumerate(colors, 1):
+                Image.new("RGB", size, color).save(os.path.join(path, f"{index}.png"))
+
+            # Defaults measured on the 2.1.0rc1 wheel, in slice order.
+            expected_default = bytes([141]) * (64 * 4) + bytes([58]) * (64 * 4)
+            for depth in ((), (8,)):
+                with self.subTest(depth=depth, rgbfilter=None):
+                    self.assertEqual(image3DMb(path, *depth).extractRaw(), expected_default)
+
+            implicit = image3DMb(path, rgbfilter=(1, 0, 0))
+            explicit = image3DMb(path, 8, rgbfilter=(1, 0, 0))
+            for z, (red, _, _) in enumerate(colors):
+                with self.subTest(slice=z):
+                    self.assertEqual(implicit.getPixel((0, 0, z)), red)
+                    self.assertEqual(explicit.getPixel((0, 0, z)), red)
+            self.assertTrue(explicit.extractRaw() == implicit.extractRaw())
+
     def testImage3DMbPixels(self):
         """Verifies pixel extraction and setting in 3D images"""
         im1 = image3DMb()
