@@ -460,7 +460,7 @@ def multiplePoints(imIn, imOut, grid=mamba.DEFAULT_GRID):
     
     imWrk1 = mamba.imageMb(imIn)
     imWrk2 = mamba.imageMb(imIn)
-    endPoints(imIn, imWrk2)
+    endPoints(imIn, imWrk2, grid=grid)
     if grid == mamba.HEXAGONAL:
         dse_list = [hexagonalS1, hexagonalS2]
         step = 1

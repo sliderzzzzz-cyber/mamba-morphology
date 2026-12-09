@@ -146,7 +146,7 @@ def maxPartialBuild(imIn, imMask, imOut, grid=mamba.DEFAULT_GRID):
     mamba.logic(imMask, imWrk, imWrk, "inf")
     mamba.convertByMask(imWrk, imOut, 0, mamba.computeMaxRange(imIn)[1])
     mamba.logic(imIn, imOut, imOut, "inf")
-    mamba.build(imIn, imOut)
+    mamba.build(imIn, imOut, grid=grid)
 
 def minPartialBuild(imIn, imMask, imOut, grid=mamba.DEFAULT_GRID):
     """
@@ -161,5 +161,5 @@ def minPartialBuild(imIn, imMask, imOut, grid=mamba.DEFAULT_GRID):
     mamba.logic(imMask, imWrk, imWrk, "inf")
     mamba.convertByMask(imWrk, imOut, mamba.computeMaxRange(imIn)[1], 0)
     mamba.logic(imIn, imOut, imOut, "sup")
-    mamba.dualBuild(imIn, imOut)
+    mamba.dualBuild(imIn, imOut, grid=grid)
 

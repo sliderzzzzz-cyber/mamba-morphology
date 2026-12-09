@@ -26,7 +26,7 @@ def hierarchy(imIn, imMask, imOut, grid=mamba.DEFAULT_GRID):
     else:
         mamba.convertByMask(imMask, imWrk, 255, 0)
         mamba.logic(imIn, imWrk, imWrk, "sup")
-        mamba.hierarDualBuild(imIn, imWrk)
+        mamba.hierarDualBuild(imIn, imWrk, grid=grid)
         mamba.copy(imWrk, imOut)
 
 def hierarchicalLevel(imIn, imOut, grid=mamba.DEFAULT_GRID):
@@ -52,7 +52,7 @@ def hierarchicalLevel(imIn, imOut, grid=mamba.DEFAULT_GRID):
     mamba.copyBytePlane(imWrk4, 3, imWrk0)
     mamba.threshold(imWrk0, imWrk2, 0, 0)
     mamba.diff(imWrk1, imWrk2, imWrk3)
-    mamba.build(imWrk1, imWrk3)
+    mamba.build(imWrk1, imWrk3, grid=grid)
     se = mamba.structuringElement(mamba.getDirections(grid), grid)
     mamba.dilate(imWrk3, imWrk1, 1, se)
     mamba.diff(imWrk2, imWrk1, imWrk1)

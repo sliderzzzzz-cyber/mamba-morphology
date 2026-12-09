@@ -135,7 +135,7 @@ def maxPartialBuild3D(imIn, imMask, imOut, grid=m3D.DEFAULT_GRID3D):
     m3D.logic3D(imMask, imWrk, imWrk, "inf")
     m3D.convertByMask3D(imWrk, imOut, 0, mamba.computeMaxRange(imIn[0])[1])
     m3D.logic3D(imIn, imOut, imOut, "inf")
-    m3D.build3D(imIn, imOut)
+    m3D.build3D(imIn, imOut, grid=grid)
 
 def minPartialBuild3D(imIn, imMask, imOut, grid=m3D.DEFAULT_GRID3D):
     """
@@ -150,5 +150,5 @@ def minPartialBuild3D(imIn, imMask, imOut, grid=m3D.DEFAULT_GRID3D):
     m3D.logic3D(imMask, imWrk, imWrk, "inf")
     m3D.convertByMask3D(imWrk, imOut, mamba.computeMaxRange(imIn[0])[1], 0)
     m3D.logic3D(imIn, imOut, imOut, "sup")
-    m3D.dualBuild3D(imIn, imOut)
+    m3D.dualBuild3D(imIn, imOut, grid=grid)
 
