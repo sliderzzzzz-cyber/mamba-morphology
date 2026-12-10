@@ -31,13 +31,54 @@ class TestInterfaceRegressions(unittest.TestCase):
         for window_type in (_imageThreshold, _imageSegment, _imageSuperpose):
             for delta, expected in ((120, (1.25,)), (-120, (0.75,)), (240, (1.25, 1.5))):
                 with self.subTest(window=window_type.__name__, delta=delta):
-                    window = SimpleNamespace(zoom=1.0)
+                    window = SimpleNamespace(zoom=1.0, osize=(256, 256))
                     window.setZoom = Mock(side_effect=lambda zoom: setattr(window, "zoom", zoom))
 
                     window_type.mouseEvent(window, SimpleNamespace(type="38", delta=delta))
 
                     self.assertEqual(window.setZoom.call_args_list, [call(zoom) for zoom in expected])
                     self.assertEqual(window.zoom, expected[-1])
+
+    def test_zoom_out_stops_before_a_dimension_would_vanish(self):
+        windows = (_imageThreshold, _imageSegment, _imageSuperpose)
+        controls = (
+            ("keyboard", "keyboardEvent",
+             SimpleNamespace(char="a", keysym="a", keycode=65),
+             SimpleNamespace(char="z", keysym="z", keycode=90)),
+            ("Windows wheel", "mouseEvent",
+             SimpleNamespace(type="38", delta=-120), SimpleNamespace(type="38", delta=120)),
+            ("Linux wheel", "mouseEvent",
+             SimpleNamespace(type="4", num=5), SimpleNamespace(type="4", num=4)),
+        )
+        for window_type in windows:
+            for control, handler_name, smaller, larger in controls:
+                for size, start, minimum in (
+                    ((256, 8), 0.25, 1 / 8),
+                    ((64, 256), 1 / 32, 1 / 64),
+                    ((256, 256), 1 / 128, 1 / 256),
+                ):
+                    with self.subTest(window=window_type.__name__, control=control, size=size):
+                        window = SimpleNamespace(zoom=start, osize=size, currentIm=0, updateim=Mock())
+                        window.setZoom = Mock(side_effect=lambda zoom: setattr(window, "zoom", zoom))
+                        handle = getattr(window_type, handler_name)
+
+                        handle(window, smaller)
+                        handle(window, smaller)
+                        handle(window, smaller)
+                        handle(window, larger)
+
+                        self.assertEqual(window.setZoom.call_args_list, [call(minimum), call(start)])
+                        self.assertEqual(window.zoom, start)
+                        window.updateim.assert_not_called()
+
+    def test_superpose_space_switches_image_on_windows(self):
+        window = SimpleNamespace(currentIm=0, updateim=Mock())
+        space = SimpleNamespace(char=" ", keysym="space", keycode=32)
+
+        _imageSuperpose.keyboardEvent(window, space)
+
+        self.assertEqual(window.currentIm, 1)
+        window.updateim.assert_called_once_with()
 
     def test_show_scrolls_using_both_dimensions(self):
         for size, expected_y in (((200, 100), 0.5), ((200, 200), 0.25)):

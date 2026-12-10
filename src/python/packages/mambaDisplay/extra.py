@@ -33,6 +33,14 @@ except ImportError:
     
 from . import constants
 
+
+def _zoom_out(window):
+    """Apply one zoom-out step if both dimensions still fit at least one pixel."""
+    current_zoom = window.zoom
+    zoom = current_zoom / 2 if current_zoom <= 0.25 else current_zoom - 0.25
+    if int(min(window.osize) * zoom) >= 1:
+        window.setZoom(zoom)
+
 ################################################################################
 # Dynamic threshold
 ################################################################################
@@ -166,12 +174,7 @@ class _imageThreshold(tk.Toplevel):
                 self.setZoom(self.zoom+0.25)
         elif event.char == "a":
             # ZOOM OUT
-            if self.zoom<=0.25:
-                zoom = self.zoom/2
-                if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                    self.setZoom(zoom)
-            else:
-                self.setZoom(self.zoom-0.25)
+            _zoom_out(self)
                 
         # Threshold change
         elif event.char == "q":
@@ -207,12 +210,7 @@ class _imageThreshold(tk.Toplevel):
             elif event.num==5:
                 # Mouse wheel scroll down under Linux
                 # ZOOM OUT
-                if self.zoom<=0.25:
-                    zoom = self.zoom/2
-                    if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                        self.setZoom(zoom)
-                else:
-                    self.setZoom(self.zoom-0.25)
+                _zoom_out(self)
             
         elif event.type=="5":
             if event.num==1:
@@ -231,12 +229,7 @@ class _imageThreshold(tk.Toplevel):
             else:
                 # ZOOM OUT
                 for i in range(abs(event.delta)//120):
-                    if self.zoom<=0.25:
-                        zoom = self.zoom/2
-                        if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                            self.setZoom(zoom)
-                    else:
-                        self.setZoom(self.zoom-0.25)
+                    _zoom_out(self)
             
     def mouseMotionEvent(self, event):
         # Indicates the position of the mouse inside the image.
@@ -477,12 +470,7 @@ class _imageSegment(tk.Toplevel):
                 self.setZoom(self.zoom+0.25)
         elif event.char == "a":
             # ZOOM OUT
-            if self.zoom<=0.25:
-                zoom = self.zoom/2
-                if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                    self.setZoom(zoom)
-            else:
-                self.setZoom(self.zoom-0.25)
+            _zoom_out(self)
                 
         # Marker erase
         elif event.char == "e":
@@ -505,12 +493,7 @@ class _imageSegment(tk.Toplevel):
             elif event.num==5:
                 # Mouse wheel scroll down under linux
                 # ZOOM OUT
-                if self.zoom<=0.25:
-                    zoom = self.zoom/2
-                    if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                        self.setZoom(zoom)
-                else:
-                    self.setZoom(self.zoom-0.25)
+                _zoom_out(self)
             
         elif event.type=="5":
             if event.num==1:
@@ -543,12 +526,7 @@ class _imageSegment(tk.Toplevel):
             else:
                 # ZOOM OUT
                 for i in range(abs(event.delta)//120):
-                    if self.zoom<=0.25:
-                        zoom = self.zoom/2
-                        if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                            self.setZoom(zoom)
-                    else:
-                        self.setZoom(self.zoom-0.25)
+                    _zoom_out(self)
             
     def mouseMotionEvent(self, event):
         # Indicates the position of the mouse inside the image.
@@ -799,7 +777,7 @@ class _imageSuperpose(tk.Toplevel):
         # Handles keyboard events.
         
         # Zoom
-        if event.keycode==65:
+        if event.keysym == "space":
             # change of image
             self.currentIm = 1 - self.currentIm
             self.updateim()
@@ -811,12 +789,7 @@ class _imageSuperpose(tk.Toplevel):
                 self.setZoom(self.zoom+0.25)
         elif event.char == "a":
             # ZOOM OUT
-            if self.zoom<=0.25:
-                zoom = self.zoom/2
-                if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                    self.setZoom(zoom)
-            else:
-                self.setZoom(self.zoom-0.25)
+            _zoom_out(self)
     
     def mouseEvent(self, event):
         # Handles mouse events (except menu pop up)
@@ -834,12 +807,7 @@ class _imageSuperpose(tk.Toplevel):
             elif event.num==5:
                 # Mouse wheel scroll down under Linux
                 # ZOOM OUT
-                if self.zoom<=0.25:
-                    zoom = self.zoom/2
-                    if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                        self.setZoom(zoom)
-                else:
-                    self.setZoom(self.zoom-0.25)
+                _zoom_out(self)
             
         elif event.type=="5":
             if event.num==1:
@@ -858,12 +826,7 @@ class _imageSuperpose(tk.Toplevel):
             else:
                 # ZOOM OUT
                 for i in range(abs(event.delta)//120):
-                    if self.zoom<=0.25:
-                        zoom = self.zoom/2
-                        if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                            self.setZoom(zoom)
-                    else:
-                        self.setZoom(self.zoom-0.25)
+                    _zoom_out(self)
             
     def mouseMotionEvent(self, event):
         # Indicates the mouse position inside the image.
