@@ -3,6 +3,7 @@
 from contextlib import redirect_stdout
 from importlib import import_module
 from io import StringIO
+import os
 import sys
 from types import SimpleNamespace
 import unittest
@@ -12,6 +13,16 @@ import mamba
 import mambaDisplay
 from mambaDisplay.display2D import Display2D
 from mambaDisplay.extra import _imageSegment, _imageSuperpose, _imageThreshold
+
+
+def _import_shell_without_displays():
+    # The startup script normally creates and shows images during import.
+    with patch.dict(sys.modules), patch.object(mamba, "imageMb"), patch.object(
+        mambaDisplay, "tidyDisplays"
+    ), redirect_stdout(StringIO()):
+        sys.modules.pop("mambaShell", None)
+        sys.modules.pop("mambaShell.demo", None)
+        return import_module("mambaShell")
 
 
 class TestInterfaceRegressions(unittest.TestCase):
@@ -40,13 +51,7 @@ class TestInterfaceRegressions(unittest.TestCase):
                 canvas.yview_moveto.assert_called_once_with(expected_y)
 
     def test_shell_demo_pause(self):
-        # The startup script normally creates and shows images during import.
-        with patch.dict(sys.modules), patch.object(mamba, "imageMb"), patch.object(
-            mambaDisplay, "tidyDisplays"
-        ), redirect_stdout(StringIO()):
-            sys.modules.pop("mambaShell", None)
-            sys.modules.pop("mambaShell.demo", None)
-            shell = import_module("mambaShell")
+        shell = _import_shell_without_displays()
 
         demo = ">>> record('before')\nPause here\n>>> record('after')"
         prompt = "#> Press enter to continue (or q then enter to quit)"
@@ -58,3 +63,16 @@ class TestInterfaceRegressions(unittest.TestCase):
 
                 read.assert_called_once_with(prompt)
                 self.assertEqual(shell.record.call_args_list, expected)
+
+    def test_shell_demo_loads_bitmap_from_windows_path(self):
+        shell = _import_shell_without_displays()
+        package_dir = r"C:\Users\tester\folder\viewer\mambaShell"
+        shell.im1.load.return_value = None
+
+        with patch.object(shell, "getInitFile", return_value=os.path.join(package_dir, "__init__.py")), \
+                patch("builtins.input", side_effect=["", "q"]) as read, redirect_stdout(StringIO()):
+            shell.Demo1()
+
+        shell.im1.load.assert_called_once_with(package_dir + "/demo.bmp")
+        self.assertEqual(read.call_count, 2)
+        shell.im1.getSize.assert_not_called()

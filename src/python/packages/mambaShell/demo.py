@@ -13,7 +13,7 @@ The next lines will ensure this :
 >>>im2.unfreeze()
 
 Ok, now first we will load an image into im1:
->>>im1.load("%s")
+>>>im1.load(%r)
 
 You can always get information on images, such as their size or depth:
 >>>im1.getSize()

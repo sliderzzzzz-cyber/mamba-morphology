@@ -55,7 +55,7 @@ def Demo1():
     This is a demo function for the mamba python library.
     """
     f_path = os.path.dirname(getInitFile())+"/demo.bmp"
-    _runDemo(mambaShell.demo.demo1 % (f_path), True)
+    _runDemo(mambaShell.demo.demo1 % f_path, True)
 
 ################################################################################
 # Some utility functions
