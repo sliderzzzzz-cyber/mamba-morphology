@@ -7,6 +7,8 @@ a Python and C library for mathematical morphology.
 The first milestone is a reproducible build for modern Python that preserves
 the original algorithms and the `import mamba` interface.
 
+[User guide (Russian): Mamba Morphology supplement](doc/mamba-morphology-guide.md)
+
 ## Installing 2.1.0rc1 on Windows
 
 The pre-release wheel targets 64-bit Windows and 64-bit CPython 3.13.
