@@ -185,8 +185,10 @@ def Mamba2PIL(imIn):
     """
     Creates and returns a PIL/PILLOW image using the Mamba image 'imIn'.
     
-    If the mamba image uses a palette, it will be integrated inside the PIL/PILLOW
-    image.
+    Binary images use mode L (0 or 255), and 8-bit images use mode L.
+    For 32-bit images, mode I preserves the bits. Pillow reads values at or
+    above 2**31 as signed integers (value - 2**32). Use imIn.save(path)
+    with a .tif or .tiff extension to export unsigned 32-bit values.
     """
     return utils.convertToPILFormat(imIn.mbIm)
 

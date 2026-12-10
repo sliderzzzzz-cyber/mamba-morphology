@@ -8,7 +8,10 @@ These functions are not meant to be used by the end user.
 import mamba.core as core
 from .error import *
 
+from contextlib import nullcontext
+from io import BytesIO
 import struct
+import sys
 
 from PIL import Image
 
@@ -158,16 +161,43 @@ def load(filename, size=None, rgb2l = None):
     
     return im_out
 
+def saveUint32Tiff(image, path):
+    """Write one uncompressed grayscale strip using the native uint32 pixels."""
+    from PIL import TiffImagePlugin as tiff
+
+    width, height = image.getSize()
+    byte_count = width * height * 4
+    if byte_count >= 2**32:
+        raise ValueError("Image exceeds the size limit for classic TIFF")
+
+    prefix = b"II" if sys.byteorder == "little" else b"MM"
+    tags = tiff.ImageFileDirectory_v2(prefix=prefix)
+    tags[tiff.IMAGEWIDTH] = width
+    tags[tiff.IMAGELENGTH] = height
+    tags[tiff.SAMPLESPERPIXEL] = 1
+    tags[tiff.BITSPERSAMPLE] = 32
+    tags[tiff.SAMPLEFORMAT] = 1  # unsigned integer
+    tags[tiff.PHOTOMETRIC_INTERPRETATION] = 1  # black is zero
+    tags[tiff.COMPRESSION] = 1
+    tags[tiff.ROWSPERSTRIP] = height
+    tags[tiff.STRIPBYTECOUNTS] = byte_count
+    tags[tiff.STRIPOFFSETS] = (0,)  # Pillow adds the serialized directory size
+    header = BytesIO()
+    tags.save(header)
+    if header.tell() + byte_count > 2**32:
+        raise ValueError("Image exceeds the size limit for classic TIFF")
+
+    pixels = image.extractRaw()
+    destination = nullcontext(path) if hasattr(path, "write") else open(path, "wb")
+    with destination as stream:
+        stream.write(header.getvalue())
+        stream.write(pixels)
+
 def convertToPILFormat(im_in):
     """
     Converts a mamba C core image 'im_in' structure into a PIL image.
-    'palette' is used to colorize the image if wanted.
-
-    32-bit images are converted into an image that contains the four byte planes
-    stitched together.
-    
-    The palette is a sequence as defined by the putpalette method of PIL images.
-    If not given the image stays in greyscale.
+    Binary and 8-bit inputs produce mode L. For 32-bit inputs, mode I
+    preserves the pixel bits and interprets them as signed integers.
     """
     # Extracting image size information.
     w = im_in.width

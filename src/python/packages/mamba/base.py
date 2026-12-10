@@ -205,14 +205,22 @@ class imageMb:
         
     def save(self, path, palette=None):
         """
-        Saves the image at the corresponding 'path' using PIL/PILLOW library.
-        The format is automatically deduced by PIL/PILLOW from the image name
-        extension. Make sure the format support the image depth (e.g 32-bit
+        Saves the image at 'path'. The filename extension selects the format.
+        For 32-bit images, .tif and .tiff store unsigned 32-bit pixels over
+        the full Mamba range. Other formats use Pillow's normal encoder.
+        Make sure the format supports the image depth (e.g. a 32-bit
         image cannot be stored in JPEG) and use uncompressed format
         if you wish to reload the image unaltered later.
         You can add a 'palette' to the saved image (note that it may alter the
         pixels value if you wish to reload the image later).
         """
+        if self.mbIm.depth == 32:
+            filename = getattr(path, "name", None) if hasattr(path, "write") else path
+            if isinstance(filename, (str, bytes, os.PathLike)):
+                extension = os.path.splitext(os.fsdecode(filename))[1].lower()
+                if extension in (".tif", ".tiff"):
+                    utils.saveUint32Tiff(self, path)
+                    return
         pilim = utils.convertToPILFormat(self.mbIm)
         if self.mbIm.depth!=32 and palette:
             pilim.putpalette(palette)
