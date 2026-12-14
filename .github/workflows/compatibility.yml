@@ -1,0 +1,81 @@
+name: Compatibility
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compatibility-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wheel:
+    name: ${{ matrix.tier }} / ${{ matrix.os }} / Python ${{ matrix.python }} / Pillow ${{ matrix.pillow }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    continue-on-error: ${{ matrix.tier == 'experimental' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2025, python: '3.12', pillow: '11.1.0', tier: core}
+          - {os: windows-2025, python: '3.13', pillow: '11.1.0', tier: core}
+          - {os: windows-2025, python: '3.13', pillow: '12.*', tier: core}
+          - {os: windows-2025, python: '3.13', pillow: '13.*', tier: core}
+          - {os: ubuntu-24.04, python: '3.12', pillow: '11.1.0', tier: core}
+          - {os: ubuntu-24.04, python: '3.13', pillow: '13.*', tier: core}
+          - {os: windows-2025, python: '3.14', pillow: '13.*', tier: experimental}
+          - {os: ubuntu-24.04, python: '3.14', pillow: '13.*', tier: experimental}
+
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+
+      - name: Build the source distribution and then its wheel
+        run: |
+          python -VV
+          python -m pip install build
+          python -m build --outdir dist
+
+      - name: Install the wheel in a fresh environment
+        env:
+          PILLOW_VERSION: ${{ matrix.pillow }}
+        run: |
+          python -m venv .test-env
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            test_python=.test-env/Scripts/python.exe
+          else
+            test_python=.test-env/bin/python
+          fi
+          echo "TEST_PYTHON=$test_python" >> "$GITHUB_ENV"
+          "$test_python" -m pip install dist/*.whl "Pillow==$PILLOW_VERSION" tifffile
+          "$test_python" -m pip check
+          "$test_python" -m pip freeze
+
+      - name: Run 2D, 3D and display tests on the installed wheel
+        run: '"$TEST_PYTHON" -I .github/scripts/test_wheel.py'
+
+      - name: Flag an experimental failure
+        if: failure() && matrix.tier == 'experimental'
+        run: |
+          echo "::warning::Experimental configuration failed. Inspect the first failed step."
+          echo "**Experimental configuration failed.** See the failed step above." >> "$GITHUB_STEP_SUMMARY"

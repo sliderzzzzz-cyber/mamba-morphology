@@ -17,6 +17,9 @@ Before comparing measurements across grids, check the
 [grid workaround](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/KNOWN-ISSUES.md#grid-workaround) for `ultimateBuildOpening`
 and `diameterLabelling`.
 
+[Compatibility test matrix](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/doc/compatibility.md) ·
+[GitHub Actions runs](https://github.com/sliderzzzzz-cyber/mamba-morphology/actions/workflows/compatibility.yml)
+
 ## Installing 2.1.0rc2 on Windows
 
 The pre-release wheel targets 64-bit Windows and 64-bit CPython 3.13.

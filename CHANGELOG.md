@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Testing infrastructure added in Mamba Morphology
+
+- Added six core and two experimental GitHub Actions jobs for Windows and
+  Linux. Each builds a wheel from the source distribution and runs the
+  full suite against the installed package. See the [test matrix](doc/compatibility.md).
+
 ### Documentation corrections for issues introduced in Mamba Morphology
 
 - The RC2 changelog overstated the scope of the grid fixes. The list below
