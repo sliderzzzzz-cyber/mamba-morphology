@@ -7,7 +7,15 @@ a Python and C library for mathematical morphology.
 The first milestone is a reproducible build for modern Python that preserves
 the original algorithms and the `import mamba` interface.
 
-[User guide (Russian): Mamba Morphology supplement](doc/mamba-morphology-guide.md)
+[Changelog](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/CHANGELOG.md) · [Known issues and workarounds](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/KNOWN-ISSUES.md) ·
+[English supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/download/v2.1.0rc2/USER-GUIDE.md) ·
+[Russian supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/doc/mamba-morphology-guide.md)
+
+The changelog separates fixes for bugs inherited from Mamba Image 2.0.2
+from fixes for issues introduced in this fork and from new features.
+Before comparing measurements across grids, check the
+[grid workaround](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/KNOWN-ISSUES.md#grid-workaround) for `ultimateBuildOpening`
+and `diameterLabelling`.
 
 ## Installing 2.1.0rc2 on Windows
 

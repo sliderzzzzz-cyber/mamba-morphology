@@ -1,0 +1,155 @@
+# Known issues in Mamba Morphology 2.1.0rc2
+
+For quantitative work, check **KI-001** and **KI-002** before comparing measurements
+across grids. Both calls can return a plausible result without warning.
+For 32-bit label maps, use `image.save("labels.tif")` to preserve the full range.
+
+The table describes [RC2](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0rc2).
+See the [changelog](CHANGELOG.md) for fixes already shipped.
+
+| ID | Affected operation or file | Origin | Severity | RC2 status |
+| --- | --- | --- | --- | --- |
+| [KI-001](#ki-001) | `ultimateBuildOpening` | Inherited | Medium | Open |
+| [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open |
+| [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open |
+| [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open |
+| [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open |
+| [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question |
+| [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Reported limitation |
+| [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Format limitation |
+
+## How to read the table
+
+- **Inherited** means the relevant behavior or implementation is present in
+  [Mamba Image 2.0.2](https://github.com/nicolasBeucher/mamba-image/tree/31f605dbbf603c0103f8ae5d193e147947a3ff4a).
+  Links to the original code use this baseline. The exact symptom can depend on Python or Pillow.
+- **Introduced** means a change in Mamba Morphology created the problem.
+- **Under investigation** means the cause or the expected behavior still needs confirmation.
+- **Regression** is an additional label. Use it only when the same case worked
+  in an identified earlier version. Record both the last working version and
+  the first known failing version. No entry below has that evidence yet.
+
+Severity describes the practical risk. High indicates potential silent loss of
+stored data, medium indicates a measurement error or a failed operation, and
+low indicates an inconvenience with a straightforward workaround.
+Keep each ID when a fix ships and link it to the corresponding changelog entry.
+
+## Measurement and connectivity
+
+### KI-001
+
+**Ultimate opening by reconstruction.** When `grid` differs from `DEFAULT_GRID`,
+`ultimateBuildOpening` can change the residue or the size assigned to a structure.
+The [original erosion and reconstruction](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/residues.py#L249-L262)
+use the requested structuring element and the global reconstruction grid respectively.
+The same calls remain in RC1 and RC2. Use the [grid workaround](#grid-workaround).
+
+### KI-002
+
+**Directional diameter.** With different explicit and default grids,
+`diameterLabelling` may count boundary pixels in the wrong connected component.
+The [original boundary calculation](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L111-L132)
+uses the requested grid. The subsequent [component measurement](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L37-L57)
+uses default connectivity. RC1 and RC2 retain both steps.
+
+### Grid workaround
+
+Match the global grid to the explicit argument for the duration of the call.
+Save a grid constant because `setDefaultGrid` mutates the default object in place.
+Use this only in a single thread or an isolated process. Record the grid with your results.
+
+```python
+import mamba
+
+def measure_diameter(binary, direction, grid):
+    previous = (mamba.SQUARE if mamba.DEFAULT_GRID == mamba.SQUARE
+                else mamba.HEXAGONAL)
+    result = mamba.imageMb(binary, 32)
+    try:
+        mamba.setDefaultGrid(grid)
+        mamba.diameterLabelling(binary, result, direction, grid=grid)
+    finally:
+        mamba.setDefaultGrid(previous)
+    return result
+```
+
+For KI-001, use the same `try` and `finally` pattern around
+`mamba.ultimateBuildOpening(image, residue, sizes, grid=grid)`.
+Allocate `residue` at the input depth and `sizes` at depth 32.
+
+### KI-006
+
+**Feret diameter.** The function has no `grid` argument. For binary images,
+the [original algorithm](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L134-L173) creates a
+coordinate field on a square grid and reconstructs components with the default
+connectivity. These steps serve different purposes. It remains unclear which
+pixels should form a single particle for diagonal contacts. Record the default
+grid and check a representative particle before comparing measurements.
+The mixed grid use alone does not establish a defect.
+
+## Windows display
+
+### KI-003
+
+**Standard viewer.** Zooming a 256 × 8 strip below 12.5% in `image.show()`
+can request a 16 × 0 resize and trigger a Tk callback error. The
+[original zoom check](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mambaDisplay/display2D.py#L314-L325)
+tests the current width twice. The image data remain intact.
+Press lowercase `z` to return to a valid scale. The RC2 lower limit applies
+only to `dynamicThreshold`, `interactiveSegment` and `superpose`.
+
+### KI-004
+
+**Initial scale.** Those three dialogs may open a 64 × 256 image at 400%
+(256 × 1024). The [original sizing loop](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mambaDisplay/extra.py#L68-L81)
+compares lists in width-first order, so a tall image can exceed the height limit.
+Press `a` or scroll down to reduce the scale.
+
+**Space in `superpose`.** The [original display modes](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mambaDisplay/extra.py#L947-L995)
+remain in use. Space switches two grayscale images. If either input is binary,
+the overlay stays visible. RC2 corrected the Windows key binding. The tagged
+guide described its visible effect too broadly.
+
+## File formats
+
+### KI-007
+
+**Big-endian TIFF.** In an RC2 check, an externally generated big-endian
+(`MM`) unsigned 32-bit TIFF raised `UnidentifiedImageError`. The
+[original loader](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/utils.py#L137-L158) also delegates opening
+to Pillow. This observation does not identify which layer rejected the file.
+Convert such inputs to little-endian unsigned 32-bit TIFF with an independent
+reader and verify the values before analysis.
+
+### KI-008
+
+**PNG export.** The [original save path](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/base.py#L206-L220)
+passes images to Pillow. The fork retained that path for PNG. Depending on
+the Pillow version, a 32-bit label map may lose values above 65,535 without
+warning or the encoder may reject it. A preview cannot establish numeric accuracy.
+
+Use `image.save("labels.tif")` or `.tiff`. The RC2 Windows writer produces
+little-endian, single-channel, unsigned classic TIFF. It does not write BigTIFF.
+`Mamba2PIL()` retains the [original Pillow mode I](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/utils.py#L161-L183).
+The bits survive, but Pillow reads the high bit as a sign, so 4,294,967,295
+appears as −1. Saving through Pillow uses its own format conventions.
+
+## Packaging and documentation
+
+### KI-005
+
+**Missing guide in the RC2 source distribution.** The fork added the
+[supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/59371d60f3c7d78bc5c26a3d40bdc7da3a0881ee)
+and linked it from the [RC2 README](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/a045e585a77e76ba7038647253821223e2c123d0/README.md#L10).
+The [RC2 source manifest](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/a045e585a77e76ba7038647253821223e2c123d0/MANIFEST.in) omitted the guide.
+The published `mamba_morphology-2.1.0rc2.tar.gz` contains the README but
+lacks `doc/mamba-morphology-guide.md`. Use the
+[English supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/download/v2.1.0rc2/USER-GUIDE.md)
+or the [Russian supplement in the repository](doc/mamba-morphology-guide.md).
+
+The wheel targets Windows x64, standard CPython 3.13 and the x64 Microsoft
+Visual C++ runtime. The display tools require Tk. The realtime extension is separate.
+
+**Test coverage.** The fork's [partial-build tests](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/a045e585a77e76ba7038647253821223e2c123d0/test/testmamba/testGridPropagation.py)
+check output but do not isolate the final reconstruction step.
+The passing RC2 suite does not establish correctness for all grid combinations.

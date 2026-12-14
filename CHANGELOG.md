@@ -1,18 +1,34 @@
 # Changelog
 
+## Unreleased
+
+### Documentation corrections for issues introduced in Mamba Morphology
+
+- The RC2 changelog overstated the scope of the grid fixes. The list below
+  now names each corrected operation. [KI-001](KNOWN-ISSUES.md#ki-001)
+  and [KI-002](KNOWN-ISSUES.md#ki-002) remain open.
+- The RC2 guide and changelog described Space as switching every pair of
+  inputs in `superpose`. Only two grayscale inputs switch visibly.
+  The key binding bug came from Mamba Image. The fork introduced the
+  inaccurate description.
+- Added a [known issues register](KNOWN-ISSUES.md) with the origin, impact
+  and status of each report. These edits leave the RC2 packages unchanged.
+
 ## 2.1.0rc2
 
-### Fixes to behavior inherited from Mamba Image
+### Fixes for bugs inherited from Mamba Image 2.0.2
 
-- Composite morphology operators now use the requested grid throughout.
-  The final reconstruction in 2D and 3D partial builds previously fell back
-  to the default grid, which could propagate a marker across the wrong
-  neighbors. The same fallback affected reconstruction in hierarchical
-  watershed segmentation and endpoint detection in `multiplePoints`.
+- When the requested grid differed from the default, the final reconstruction
+  could propagate a marker across the wrong neighbors. `maxPartialBuild`,
+  `minPartialBuild`, `maxPartialBuild3D` and `minPartialBuild3D` now pass
+  the requested grid to that step.
+- The same fallback affected reconstruction in `hierarchy` and
+  `hierarchicalLevel` and endpoint detection in `multiplePoints`.
+  These operations now pass the selected grid to those steps.
 - Loading a numbered stack of RGB slices with `image3DMb(path, depth,
   rgbfilter=...)` now uses the supplied grayscale weights. The explicit-depth
   constructor previously ignored them.
-- Writing binary data to bit plane 31 of a 32-bit image now uses an unsigned
+- `copyBitPlane` now writes bit plane 31 of a 32-bit image using an unsigned
   mask, so setting and clearing the high bit no longer depends on a signed
   shift with undefined behavior in C. The other bit planes retain their values.
 - The Windows mouse wheel now zooms in both directions in `dynamicThreshold`,
@@ -20,11 +36,15 @@
   floating-point step count to `range()` under Python 3.
 - Zooming out in those three windows now stops at the last scale that keeps
   both dimensions at least one pixel. This prevents a resize error on narrow
-  images and lets the user zoom back in. In `superpose`, A zooms out on Windows
-  and Space switches images.
+  images and lets the user zoom back in. The standard viewer still has a
+  [separate zoom issue](KNOWN-ISSUES.md#ki-003).
+- In `superpose` on Windows, pressing `a` could trigger the switch intended
+  for Space. Lowercase `a` now zooms out. Space switches between two
+  grayscale images. Binary overlays keep their combined view.
 - `image.show(at=(x, y))` now divides the vertical position by the image
   height, which fixes scrolling to the requested point on rectangular images.
-- `mambaShell.Demo1()` now accepts Enter and q at its pauses on Python 3.
+- `mambaShell.Demo1()` used `raw_input`, which failed on Python 3.
+  The prompts now accept Enter and `q`.
   The first Enter loads the bundled `demo.bmp` on Windows with the path
   preserved verbatim. The original command could interpret backslashes as
   escape sequences.
