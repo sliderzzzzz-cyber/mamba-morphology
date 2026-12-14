@@ -1,6 +1,6 @@
 # Compatibility checks
 
-The [Compatibility workflow](../.github/workflows/compatibility.yml) tests the
+The [Compatibility workflow](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/.github/workflows/compatibility.yml) tests the
 current source on standard 64-bit CPython. These are test targets. A published
 wheel still requires the Python ABI and platform named in its filename. For
 [2.1.0rc2](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0rc2)
@@ -27,11 +27,13 @@ For a manual run, open [Actions → Compatibility](https://github.com/sliderzzzz
 select **Run workflow**, choose the branch and start the run.
 
 1. Each job builds a source distribution and then a wheel from that archive.
+   A separate step checks that the archive contains the documentation and
+   that the local file references resolve before installing the wheel.
 2. It installs the wheel, the selected Pillow version and `tifffile` into a
    fresh virtual environment. The installation log contains `pip check`
    and the resolved dependency versions. The 12.x and 13.x jobs follow
    the latest available compatible patch releases in those series.
-3. The [test runner](../.github/scripts/test_wheel.py) checks imports against
+3. The [test runner](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/.github/scripts/test_wheel.py) checks imports against
    the installed distribution, including the native extension. It runs the
    2D, 3D and display suites in a temporary directory, using Python's
    isolated mode. The RC2 baseline is 817 tests. A missing suite, a smaller

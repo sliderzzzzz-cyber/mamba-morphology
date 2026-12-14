@@ -1,0 +1,103 @@
+# Mamba Morphology 2.1.0rc2 | Supplement to the Mamba Image user manual
+
+This supplement describes the operations that changed in RC2. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
+
+## Choosing a grid for reconstruction and segmentation
+
+The grid determines which pixels are neighbors. In this example two bright pixels touch diagonally. A binary marker selects the first pixel. The value at the second pixel tells us whether reconstruction reached it.
+
+```python
+import mamba
+
+image = mamba.imageMb(64, 8, 8)
+marker = mamba.imageMb(image, 1)
+result = mamba.imageMb(image)
+image.setPixel(255, (20, 4))
+image.setPixel(255, (21, 5))
+marker.setPixel(1, (20, 4))
+
+mamba.maxPartialBuild(image, marker, result, grid=mamba.SQUARE)
+assert result.getPixel((21, 5)) == 255
+mamba.maxPartialBuild(image, marker, result, grid=mamba.HEXAGONAL)
+assert result.getPixel((21, 5)) == 0
+```
+
+The square grid connects these two pixels. The hexagonal grid leaves them separate in this row arrangement. `maxPartialBuild` and `minPartialBuild` now use the supplied grid through the last reconstruction step. The same applies to `maxPartialBuild3D` and `minPartialBuild3D` with a 3D grid. Omitting `grid` selects the current default.
+
+For Beucher's hierarchical segmentation, use the same grid when computing a valued watershed with `valuedWatershed` and when calling `waterfalls`. The latter takes a watershed image, fills an output image and returns the number of levels. The grid corrections in `hierarchy` and `hierarchicalLevel` also affect `enhancedWaterfalls` and `segmentByP`. In `multiplePoints` the chosen neighborhood now applies to skeleton endpoint detection.
+
+For `ultimateBuildOpening` and `diameterLabelling`, match the global default to the explicitly supplied grid. See the [workaround](../KNOWN-ISSUES.md#grid-workaround).
+
+## Loading RGB slices into a 3D stack
+
+`image3DMb(path, 8, rgbfilter=(1, 0, 0))` takes the red channel from each RGB slice. Specifying depth 8 gives the same result as using the default depth. Omit `rgbfilter` to use the usual luminance conversion.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+import mamba3D
+
+with TemporaryDirectory() as folder:
+    for z, color in enumerate([(100, 150, 200), (20, 80, 40)], start=1):
+        Image.new("RGB", (64, 4), color).save(Path(folder) / f"{z}.png")
+    red = mamba3D.image3DMb(folder, 8, rgbfilter=(1, 0, 0))
+    assert [red.getPixel((0, 0, z)) for z in range(2)] == [100, 20]
+```
+
+Mamba loads numerically named files in numerical order. The first slice has coordinate `z=0`.
+
+## Writing the high bit of a 32-bit image
+
+`copyBitPlane(mask, 31, image)` copies each binary mask pixel into the high bit of the corresponding 32-bit pixel. A one sets the bit and a zero clears it. The lower 31 bits stay unchanged.
+
+```python
+import mamba
+
+image = mamba.imageMb(64, 2, 32)
+mask = mamba.imageMb(image, 1)
+image.setPixel(5, (0, 0))
+mask.setPixel(1, (0, 0))
+mamba.copyBitPlane(mask, 31, image)
+assert image.getPixel((0, 0)) == 0x80000005
+mask.reset()
+mamba.copyBitPlane(mask, 31, image)
+assert image.getPixel((0, 0)) == 5
+```
+
+The C implementation now computes the high-bit mask with an unsigned shift. The Python call signature is unchanged.
+
+## Exporting uint32 labels to TIFF
+
+Use `image.save("labels.tif")` to exchange 32-bit label maps. Both `.tif` and `.tiff` are recognized regardless of case. Mamba writes a single unsigned channel using the dimensions returned by `getSize()`. It ignores palettes at depth 32. For an independent check, install `tifffile` in the same environment with `python -m pip install tifffile`. The writer itself does not require this package.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import mamba
+import tifffile
+
+image = mamba.imageMb(64, 2, 32)
+values = [0, 2**31 - 1, 2**31, 2**32 - 1]
+for x, value in enumerate(values):
+    image.setPixel(value, (x, 1))
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "labels.tif"
+    image.save(path)
+    pixels = tifffile.imread(path)
+    assert pixels.dtype.name == "uint32"
+    assert pixels[1, :4].tolist() == values
+```
+
+For Pillow operations, `mamba.Mamba2PIL(image)` returns mode `I`. All 32 bits survive, but Pillow interprets the high bit as a sign. For the last label above, `getpixel((3, 1))` returns −1. Calling `mamba.Mamba2PIL(image).save(path)` uses Pillow's TIFF conventions. Loading the new TIFF or a legacy signed Mamba TIFF into a 32-bit Mamba image recovers the original label bits. Avoid PNG for full-range label maps.
+
+## Zoom, scrolling and the shell demo on Windows
+
+**Interactive windows.** In `dynamicThreshold`, `interactiveSegment` and `superpose`, scroll down or press lowercase `a` to zoom out. Scroll up or press `z` to zoom in. One step from 100% gives 75% or 125%. If either dimension would round down to zero, the window keeps the previous scale. A 256 × 8 strip stops at 32 × 1 pixels (12.5%, shown as 12%). Zooming in once gives 64 × 2 pixels (25%). In `superpose`, Space toggles between two grayscale inputs. Binary overlays keep the same combined view.
+
+**Positioning the viewer.** For a 512 × 256 image, `image.show(zoom=4, at=(128, 128))` requests horizontal and vertical scroll fractions of ¼ and ½ respectively. Window size and the available scroll range affect the visible position. The standard viewer still has a [zoom limit issue on short images](../KNOWN-ISSUES.md#ki-003).
+
+**Mamba Shell.** Run `import mambaShell` and then `mambaShell.Demo1()`. Press Enter at the first prompt. The demo loads the bundled `demo.bmp` into `im1` and pauses again. Type `q` and press Enter to quit. Mamba Image inserted a Windows path into a Python command where backslashes could be read as escape sequences. RC2 escapes the path when constructing the command. A regression test checks that the loader receives the original path and the next pause accepts `q`.

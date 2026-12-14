@@ -13,7 +13,7 @@ See the [changelog](CHANGELOG.md) for fixes already shipped.
 | [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open |
 | [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open |
 | [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open |
-| [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open |
+| [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question |
 | [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Reported limitation |
 | [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Format limitation |
@@ -146,6 +146,12 @@ The published `mamba_morphology-2.1.0rc2.tar.gz` contains the README but
 lacks `doc/mamba-morphology-guide.md`. Use the
 [English supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/download/v2.1.0rc2/USER-GUIDE.md)
 or the [Russian supplement in the repository](doc/mamba-morphology-guide.md).
+
+**Fixed in source, pending release.** New source distributions include
+the [English supplement](doc/mamba-morphology-guide-en.md), the Russian
+supplement, [installation instructions](INSTALL.md), [compatibility notes](doc/compatibility.md),
+the original manual sources, the changelog and this register. The published
+RC2 archive remains unchanged.
 
 The wheel targets Windows x64, standard CPython 3.13 and the x64 Microsoft
 Visual C++ runtime. The display tools require Tk. The realtime extension is separate.

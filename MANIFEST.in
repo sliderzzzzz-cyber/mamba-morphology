@@ -1,3 +1,13 @@
 include src/python/swig/mambaApi.i
 recursive-include src/include *.h
 recursive-include src/c-std *.h
+
+# KI-005: ship the documents linked from the source distribution's README.
+include README.md LICENSE CHANGELOG.md KNOWN-ISSUES.md INSTALL.md
+include doc/compatibility.md doc/mamba-morphology-guide.md doc/mamba-morphology-guide-en.md
+
+# Original Mamba Image manual and its TeX inputs, without generated build files.
+include doc/mamba-um/mamba-um.tex doc/mamba-um/Makefile
+include doc/mamba-um/figures/*.pdf doc/mamba-um/images/*.png
+include doc/style/mamba.sty doc/style/by.pdf doc/style/mamba_logo.pdf
+include doc/style/Crystal_Clear_action_info.png doc/style/Crystal_Clear_app_error.png

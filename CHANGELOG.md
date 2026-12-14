@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Packaging fixes for issues introduced in Mamba Morphology
+
+- [KI-005](KNOWN-ISSUES.md#ki-005) — the RC2 source archive omitted the
+  supplement linked from its README. New source builds include both languages,
+  the installation instructions, compatibility notes, changelog, known issues
+  and the original manual with its figures and style files. The compatibility
+  workflow checks the archive after building it. The published RC2 files
+  are unchanged. The extra documents go into the source archive only.
+
 ### Testing infrastructure added in Mamba Morphology
 
 - Added six core and two experimental GitHub Actions jobs for Windows and

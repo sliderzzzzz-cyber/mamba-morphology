@@ -56,6 +56,9 @@ jobs:
           python -m pip install build
           python -m build --outdir dist
 
+      - name: Check documentation in the source distribution (KI-005)
+        run: python -I .github/scripts/check_sdist_docs.py dist/*.tar.gz
+
       - name: Install the wheel in a fresh environment
         env:
           PILLOW_VERSION: ${{ matrix.pillow }}

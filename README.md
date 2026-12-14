@@ -7,18 +7,27 @@ a Python and C library for mathematical morphology.
 The first milestone is a reproducible build for modern Python that preserves
 the original algorithms and the `import mamba` interface.
 
-[Changelog](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/CHANGELOG.md) · [Known issues and workarounds](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/KNOWN-ISSUES.md) ·
-[English supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/download/v2.1.0rc2/USER-GUIDE.md) ·
-[Russian supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/doc/mamba-morphology-guide.md)
+## Documentation
+
+- [Installation and Miniconda checks](INSTALL.md)
+- Mamba Morphology supplement in [English](doc/mamba-morphology-guide-en.md)
+  and [Russian](doc/mamba-morphology-guide.md)
+- [Known issues and workarounds](KNOWN-ISSUES.md) and [changelog](CHANGELOG.md)
+- [Compatibility test matrix](doc/compatibility.md) and
+  [GitHub Actions runs](https://github.com/sliderzzzzz-cyber/mamba-morphology/actions/workflows/compatibility.yml)
+- [Mamba Image User Manual](doc/mamba-um/mamba-um.tex) by Nicolas Beucher and
+  Serge Beucher. The original LaTeX source uses the figures and images in
+  `doc/mamba-um` and the [style file](doc/style/mamba.sty) and graphics in
+  `doc/style`. Make both directories available to LaTeX when building the manual.
+  The [original documentation](https://github.com/nicolasBeucher/mamba-image/tree/31f605dbbf603c0103f8ae5d193e147947a3ff4a/doc)
+  carries a [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) notice
+  except where otherwise noted.
 
 The changelog separates fixes for bugs inherited from Mamba Image 2.0.2
 from fixes for issues introduced in this fork and from new features.
 Before comparing measurements across grids, check the
-[grid workaround](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/KNOWN-ISSUES.md#grid-workaround) for `ultimateBuildOpening`
+[grid workaround](KNOWN-ISSUES.md#grid-workaround) for `ultimateBuildOpening`
 and `diameterLabelling`.
-
-[Compatibility test matrix](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/master/doc/compatibility.md) ·
-[GitHub Actions runs](https://github.com/sliderzzzzz-cyber/mamba-morphology/actions/workflows/compatibility.yml)
 
 ## Installing 2.1.0rc2 on Windows
 
