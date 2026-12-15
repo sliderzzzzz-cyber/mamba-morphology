@@ -25,6 +25,14 @@
   workflow checks the archive after building it. The published RC2 files
   are unchanged. The extra documents go into the source archive only.
 
+### Compatibility notes
+
+- [KI-007](KNOWN-ISSUES.md#ki-007) - Documented an import limitation for
+  big-endian unsigned 32-bit TIFFs. On the tested files, Pillow rejected
+  the image at open time, before Mamba received any pixels. Verified a
+  lossless conversion of the label values to little-endian TIFF. The
+  loader, dependencies and published RC2 packages are unchanged.
+
 ### Testing infrastructure added in Mamba Morphology
 
 - Added six core and two experimental GitHub Actions jobs for Windows and

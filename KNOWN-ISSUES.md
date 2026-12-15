@@ -15,7 +15,7 @@ See the [changelog](CHANGELOG.md) for fixes already shipped.
 | [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open |
 | [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question |
-| [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Reported limitation |
+| [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Reported in RC2, reproduced on generated files |
 | [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 
 ## How to read the table
@@ -122,12 +122,49 @@ guide described its visible effect too broadly.
 
 ### KI-007
 
-**Big-endian TIFF.** In an RC2 check, an externally generated big-endian
-(`MM`) unsigned 32-bit TIFF raised `UnidentifiedImageError`. The
-[original loader](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/utils.py#L137-L158) also delegates opening
-to Pillow. This observation does not identify which layer rejected the file.
-Convert such inputs to little-endian unsigned 32-bit TIFF with an independent
-reader and verify the values before analysis.
+**Big-endian unsigned TIFF import.** An external big-endian (`MM`) unsigned
+32-bit TIFF raised `UnidentifiedImageError` during RC2 review. The original
+file was unavailable for retesting. Both the [original loader](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/utils.py#L137-L158)
+and Mamba Morphology call Pillow's `Image.open` before converting pixels.
+The cause of the reported failure on that specific file remains unconfirmed.
+
+We compared the RC2 Windows wheel and source at `5eb1986` on Windows x64
+with CPython 3.13.18, tifffile 2026.11.16 and Pillow 11.1.0, 12.3.0 and
+13.0.0. The input pair contained the same eight labels in single-channel,
+uncompressed classic TIFFs (32-bit unsigned, black is zero). tifffile read
+both byte orders exactly. All three Pillow versions gave the same results.
+
+- **Little-endian (`II`).** `Image.open` and `load()` succeeded. Mode `I`
+  displayed `0xffffffff` as −1 but preserved all bits. Both
+  `imageMb(path, 32)` and `image.load(path)` at depth 32 recovered every
+  unsigned value in the original rows, excluding alignment padding.
+- **Big-endian (`MM`).** `Image.open` raised `UnidentifiedImageError` before
+  Pillow returned an image. Neither `load()` nor Mamba's pixel conversion
+  could run. This result applies to the tested files and versions.
+
+**Workaround for a single 2D label map.** Keep the original file. Use the
+optional tifffile package to write a separate little-endian copy, then
+verify its type, shape and values before loading it. This copies pixels
+only. It does not preserve calibration or other metadata.
+
+```python
+import numpy as np
+import tifffile
+
+labels = tifffile.imread("labels-mm.tif")
+if labels.ndim != 2 or labels.dtype.name != "uint32":
+    raise ValueError("Expected one 2D uint32 label map")
+with open("labels-ii.tif", "xb") as out:
+    tifffile.imwrite(out, labels, byteorder="<", photometric="minisblack",
+                     compression=None, bigtiff=False, metadata=None)
+copy = tifffile.imread("labels-ii.tif")
+if copy.dtype.name != "uint32" or not np.array_equal(copy, labels):
+    raise ValueError("TIFF conversion changed the label map")
+```
+
+All eight labels survived this conversion and both Mamba loading paths.
+The RC2 Windows writer already uses `II`. Legacy signed Mamba TIFFs still
+round-trip through mode `I` with their label bits intact.
 
 ### KI-008
 
