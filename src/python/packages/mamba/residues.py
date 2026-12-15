@@ -259,7 +259,7 @@ def ultimateBuildOpening(imIn, imOut1, imOut2, grid=mamba.DEFAULT_GRID):
         v1 = v2
         mamba.erode(imWrk4, imWrk4, se=se)
         mamba.copy(imWrk4, imWrk2)
-        mamba.hierarBuild(imWrk1, imWrk2, grid=mamba.DEFAULT_GRID)
+        mamba.hierarBuild(imWrk1, imWrk2, grid=grid)
         mamba.sub(imWrk1, imWrk2, imWrk1)
         _generateMask_(imWrk1, imOut1, maskIm)
         mamba.convertByMask(maskIm, imWrk3, 0, i)

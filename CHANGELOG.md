@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixes for issues inherited from Mamba Image
+
+- [KI-001](KNOWN-ISSUES.md#ki-001) - `ultimateBuildOpening` uses the selected
+  grid for both erosion and reconstruction at every iteration. Omitting `grid`
+  still uses the current default.
+
 ### Packaging fixes for issues introduced in Mamba Morphology
 
 - [KI-005](KNOWN-ISSUES.md#ki-005) — the RC2 source archive omitted the

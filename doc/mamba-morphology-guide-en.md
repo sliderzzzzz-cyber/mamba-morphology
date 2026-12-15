@@ -1,6 +1,6 @@
 # Mamba Morphology 2.1.0rc2 | Supplement to the Mamba Image user manual
 
-This supplement describes the operations that changed in RC2. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
+This supplement describes changes in RC2 and documents the unreleased KI-001 fix. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
 
 ## Choosing a grid for reconstruction and segmentation
 
@@ -26,7 +26,9 @@ The square grid connects these two pixels. The hexagonal grid leaves them separa
 
 For Beucher's hierarchical segmentation, use the same grid when computing a valued watershed with `valuedWatershed` and when calling `waterfalls`. The latter takes a watershed image, fills an output image and returns the number of levels. The grid corrections in `hierarchy` and `hierarchicalLevel` also affect `enhancedWaterfalls` and `segmentByP`. In `multiplePoints` the chosen neighborhood now applies to skeleton endpoint detection.
 
-For `ultimateBuildOpening` and `diameterLabelling`, match the global default to the explicitly supplied grid. See the [workaround](../KNOWN-ISSUES.md#grid-workaround).
+With the unreleased [KI-001 fix](../KNOWN-ISSUES.md#ki-001), `ultimateBuildOpening(image, residue, sizes, grid=mamba.SQUARE)` uses the square grid for erosion and reconstruction at every iteration. Pass `mamba.HEXAGONAL` for hexagonal connectivity or omit `grid` to use the current default. Allocate `residue` at the input depth and `sizes` at depth 32.
+
+For `ultimateBuildOpening` in RC1 and RC2, and for `diameterLabelling`, match the global default to the explicitly supplied grid. See the [workaround](../KNOWN-ISSUES.md#grid-workaround).
 
 ## Loading RGB slices into a 3D stack
 

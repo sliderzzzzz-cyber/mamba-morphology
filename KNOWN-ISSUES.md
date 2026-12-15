@@ -9,7 +9,7 @@ See the [changelog](CHANGELOG.md) for fixes already shipped.
 
 | ID | Affected operation or file | Origin | Severity | RC2 status |
 | --- | --- | --- | --- | --- |
-| [KI-001](#ki-001) | `ultimateBuildOpening` | Inherited | Medium | Open |
+| [KI-001](#ki-001) | `ultimateBuildOpening` | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open |
 | [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open |
 | [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open |
@@ -42,7 +42,10 @@ Keep each ID when a fix ships and link it to the corresponding changelog entry.
 `ultimateBuildOpening` can change the residue or the size assigned to a structure.
 The [original erosion and reconstruction](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/residues.py#L249-L262)
 use the requested structuring element and the global reconstruction grid respectively.
-The same calls remain in RC1 and RC2. Use the [grid workaround](#grid-workaround).
+The same calls remain in RC1 and RC2. Use the [grid workaround](#grid-workaround) for those releases.
+
+**Fixed in source, pending release.** Every erosion and reconstruction uses
+the selected grid. Omitting `grid` uses the current default.
 
 ### KI-002
 
@@ -73,7 +76,7 @@ def measure_diameter(binary, direction, grid):
     return result
 ```
 
-For KI-001, use the same `try` and `finally` pattern around
+For KI-001 in RC1 and RC2, use the same `try` and `finally` pattern around
 `mamba.ultimateBuildOpening(image, residue, sizes, grid=grid)`.
 Allocate `residue` at the input depth and `sizes` at depth 32.
 

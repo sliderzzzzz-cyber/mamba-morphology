@@ -101,6 +101,48 @@ class TestGridPropagation(unittest.TestCase):
     def test_min_partial_build_3d(self):
         self.check_partial_build(mamba3D.minPartialBuild3D, 0, is_3d=True)
 
+    def test_ultimate_build_opening(self):
+        source = mamba.imageMb(64, 8, 8)
+        residue, sizes = mamba.imageMb(source), mamba.imageMb(source, 32)
+        block = {(x, y) for y in range(2, 5) for x in range(18, 21)}
+        tip = (21, 5)
+        foreground = block | {tip}
+        for point in foreground:
+            source.setPixel(173, point)
+
+        # A first erosion leaves seeds only in the block on either grid.
+        # Reconstruction restores the block and reaches the tip only on SQUARE.
+        # The second erosion removes the remaining seeds. Each foreground pixel
+        # therefore drops by 173 once, at step 1 for the isolated tip or step 2.
+        expected_residue = dict.fromkeys(foreground, 173)
+        grids = (mamba.SQUARE, mamba.HEXAGONAL)
+        previous = mamba.SQUARE if mamba.DEFAULT_GRID == mamba.SQUARE else mamba.HEXAGONAL
+        width, height = source.getSize()
+
+        try:
+            for default in grids:
+                mamba.setDefaultGrid(default)
+                for explicit in (*grids, None):
+                    with self.subTest(default=default, explicit=explicit):
+                        if explicit is None:
+                            mamba.ultimateBuildOpening(source, residue, sizes)
+                        else:
+                            mamba.ultimateBuildOpening(source, residue, sizes, grid=explicit)
+                        grid = default if explicit is None else explicit
+                        expected_sizes = dict.fromkeys(foreground, 2)
+                        if grid == mamba.HEXAGONAL:
+                            expected_sizes[tip] = 1
+                        for output, expected in ((residue, expected_residue), (sizes, expected_sizes)):
+                            for y in range(height):
+                                for x in range(width):
+                                    point = (x, y)
+                                    self.assertEqual(
+                                        output.getPixel(point), expected.get(point, 0),
+                                        f"{output.getDepth()}-bit output at {point}",
+                                    )
+        finally:
+            mamba.setDefaultGrid(previous)
+
     def check_hierarchy(self, operator, seed=12):
         source = mamba.imageMb(64, 32, 8)
         # Generate the same bytes as Random(seed).randbytes, including on Python 3.8.
