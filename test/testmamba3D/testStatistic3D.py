@@ -13,6 +13,7 @@ from mamba import *
 from mamba3D import *
 import unittest
 import random
+from statistics import median_high
 
 class TestStatistic3D(unittest.TestCase):
 
@@ -81,27 +82,26 @@ class TestStatistic3D(unittest.TestCase):
         self.assertEqual(exp_mean, mean, "%f!=%f" % (mean,exp_mean))
         
     def testGetMedian3D(self):
-        """Verifies the correct computation of pixel median value in 3D images"""
-        (w,h,l) = self.im8_1.getSize()
-        
-        # creating a random image
-        his = 256*[0]
-        for wi in range(w):
-            for hi in range(h):
-                for li in range(l):
-                    vi = random.randint(0,255)
-                    self.im8_1.setPixel(vi, (wi,hi,li))
-                    his[vi] += 1
-                    
-        i = 0;
-        n = 0
-        while n<(l*h*w)//2 and i<256:
-            n += his[i]
-            i += 1
-        exp_median = i-1
-        median = getMedian3D(self.im8_1)
-        self.assertEqual(exp_median, median, "%d!=%d" % (median,exp_median))
-        
+        """Compare a reproducible 3D sample with the upper median."""
+        w, h, length = self.im8_1.getSize()
+        rng = random.Random(0)
+        values = bytes(rng.randrange(256) for _ in range(w * h * length))
+        self.im8_1.loadRaw(values)
+        self.assertEqual(getMedian3D(self.im8_1), median_high(values))
+
+    def testGetMedian3DHalfVolume(self):
+        """At an exact half split, Mamba selects the upper middle voxel."""
+        w, h, length = self.im8_1.getSize()
+        size = w * h * length
+        half = size // 2
+        for low, high in ((127, 128), (0, 255)):
+            cases = ((half - 1, high), (half, high), (half + 1, low))
+            for count, expected in cases:
+                with self.subTest(low=low, high=high, count=count):
+                    values = bytes([low]) * count + bytes([high]) * (size - count)
+                    self.im8_1.loadRaw(values)
+                    self.assertEqual(getMedian3D(self.im8_1), expected)
+
     def testGetVariance3D(self):
         """Verifies the correct computation of the variance value of a 3D image"""
         (w,h,l) = self.im8_1.getSize()
