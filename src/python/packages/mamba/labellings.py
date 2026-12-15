@@ -8,14 +8,14 @@ They use the label operator now available for sets and for grey images.
 import mamba
 import mamba.core as core
   
-def partitionLabel(imIn, imOut):
+def partitionLabel(imIn, imOut, grid=mamba.DEFAULT_GRID):
     """
     This procedure labels each cell of image 'imIn' and puts the result in
     'imOut'. The number of cells is returned. 'imIn' can be a 1-bit, 8-bit or a
     32-bit image. 'imOut' is a 32-bit image. When 'imIn' is a binary image, all the
     connected components of the background are also labelled. When 'imIn' is a grey
     image, the 0-valued cells are also labelled (which is not the case with the label
-    operator.
+    operator). 'grid' sets connectivity for both zero and nonzero cells.
     Warning! The label values of adjacent cells are not necessarily consecutive.
     """
     
@@ -26,19 +26,20 @@ def partitionLabel(imIn, imOut):
         mamba.negate(imIn, imWrk1)
     else:
         mamba.threshold(imIn, imWrk1, 0, 0)
-    nb1 = mamba.label(imWrk1, imWrk2)
+    nb1 = mamba.label(imWrk1, imWrk2, grid=grid)
     mamba.convertByMask(imWrk1, imOut, mamba.computeMaxRange(imOut)[1], 0)
     mamba.logic(imOut, imWrk2, imOut, "sup")
-    nb2 = mamba.label(imIn, imWrk2)
+    nb2 = mamba.label(imIn, imWrk2, grid=grid)
     mamba.addConst(imWrk2, nb1, imWrk2)
     mamba.logic(imOut, imWrk2, imOut, "inf")
     return nb1 + nb2
     
-def measureLabelling(imIn, imMeasure, imOut):
+def measureLabelling(imIn, imMeasure, imOut, grid=mamba.DEFAULT_GRID):
     """
     Labelling each particle of the binary image or each cell of the partition 'imIn'
     with the number of pixels in the binary image 'imMeasure' contained in each particle
-    or each cell of the partition. The result is put is the 32-bit image 'imOut'.
+    or each cell of the partition. The result is stored in the 32-bit image 'imOut'.
+    'grid' determines which pixels belong to the same particle or cell.
     """
     
     imWrk1 = mamba.imageMb(imIn, 32)
@@ -52,9 +53,9 @@ def measureLabelling(imIn, imMeasure, imOut):
     imOut.reset()
     # Labelling the initial image.
     if imIn.getDepth() == 1:
-        nbParticles = mamba.label(imIn, imWrk1)
+        nbParticles = mamba.label(imIn, imWrk1, grid=grid)
     else:
-        nbParticles = partitionLabel(imIn, imWrk1)
+        nbParticles = partitionLabel(imIn, imWrk1, grid=grid)
     # Defining output LUTs.
     outLuts = [[0 for i in range(256)] for i in range(4)]
     # Converting the imMeasure image to 8-bit.
@@ -114,7 +115,7 @@ def diameterLabelling(imIn, imOut, dir, grid=mamba.DEFAULT_GRID):
     direction 'dir'. The labelled image is stored in the 32-bit image 'imOut'.
     If 'imIn' is a 8-bit or 32-bit image, this function works too. However, the
     0-valued connected components are labelled with 0.
-    This procedure works on hexagonal or square grid.
+    'grid' determines both directional boundaries and component connectivity.
     'dir' can be any strictly positive integer value.
     """
     
@@ -128,8 +129,7 @@ def diameterLabelling(imIn, imOut, dir, grid=mamba.DEFAULT_GRID):
     else:
         mamba.nonEqualNeighbors(imIn, imWrk2, ed, grid=grid, edge= mamba.EMPTY)
         mamba.threshold(imWrk2, imWrk1, 1, mamba.computeMaxRange(imWrk2)[1])
-    # They are used for the labelling.
-    measureLabelling(imIn, imWrk1, imOut)
+    measureLabelling(imIn, imWrk1, imOut, grid=grid)
  
 def feretDiameterLabelling(imIn, imOut, direc):
     """

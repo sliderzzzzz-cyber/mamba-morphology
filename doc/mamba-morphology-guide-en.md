@@ -1,6 +1,6 @@
 # Mamba Morphology 2.1.0rc2 | Supplement to the Mamba Image user manual
 
-This supplement describes changes in RC2 and documents the unreleased KI-001 fix. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
+This supplement describes changes in RC2 and documents the unreleased fixes for KI-001 and KI-002. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
 
 ## Choosing a grid for reconstruction and segmentation
 
@@ -28,7 +28,11 @@ For Beucher's hierarchical segmentation, use the same grid when computing a valu
 
 With the unreleased [KI-001 fix](../KNOWN-ISSUES.md#ki-001), `ultimateBuildOpening(image, residue, sizes, grid=mamba.SQUARE)` uses the square grid for erosion and reconstruction at every iteration. Pass `mamba.HEXAGONAL` for hexagonal connectivity or omit `grid` to use the current default. Allocate `residue` at the input depth and `sizes` at depth 32.
 
-For `ultimateBuildOpening` in RC1 and RC2, and for `diameterLabelling`, match the global default to the explicitly supplied grid. See the [workaround](../KNOWN-ISSUES.md#grid-workaround).
+With the unreleased [KI-002 fix](../KNOWN-ISSUES.md#ki-002), `diameterLabelling` uses the same grid to find directional boundary pixels and to group them by component. For the two pixels above, `diameters = mamba.imageMb(image, 32)` followed by `mamba.diameterLabelling(image, diameters, 1, grid=mamba.SQUARE)` gives 2 at both pixels. With `grid=mamba.HEXAGONAL` each pixel forms its own component and gets 1. The background stays zero on both grids.
+
+On 1-, 8- and 32-bit inputs, `diameterLabelling`, `measureLabelling` and `partitionLabel` use the current default when you omit `grid`. You can pass `grid` by name to all three functions.
+
+In RC1 and RC2, match the global default to the explicitly supplied grid for both `ultimateBuildOpening` and `diameterLabelling`. See the [workaround](../KNOWN-ISSUES.md#grid-workaround).
 
 ## Loading RGB slices into a 3D stack
 

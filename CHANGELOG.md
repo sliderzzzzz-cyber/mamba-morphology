@@ -7,6 +7,10 @@
 - [KI-001](KNOWN-ISSUES.md#ki-001) - `ultimateBuildOpening` uses the selected
   grid for both erosion and reconstruction at every iteration. Omitting `grid`
   still uses the current default.
+- [KI-002](KNOWN-ISSUES.md#ki-002) - `diameterLabelling` uses the selected
+  grid to find boundary pixels and group them by component. `measureLabelling`
+  and `partitionLabel` accept an optional trailing `grid` argument. All three
+  functions use the current default when the argument is omitted.
 
 ### Packaging fixes for issues introduced in Mamba Morphology
 

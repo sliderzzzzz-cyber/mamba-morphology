@@ -1,6 +1,6 @@
 # Known issues in Mamba Morphology 2.1.0rc2
 
-For quantitative work, check **KI-001** and **KI-002** before comparing measurements
+For quantitative work in RC2, check **KI-001** and **KI-002** before comparing measurements
 across grids. Both calls can return a plausible result without warning.
 For 32-bit label maps, use `image.save("labels.tif")` to preserve the full range.
 
@@ -10,7 +10,7 @@ See the [changelog](CHANGELOG.md) for fixes already shipped.
 | ID | Affected operation or file | Origin | Severity | RC2 status |
 | --- | --- | --- | --- | --- |
 | [KI-001](#ki-001) | `ultimateBuildOpening` | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open |
+| [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open |
 | [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open |
 | [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
@@ -55,9 +55,14 @@ The [original boundary calculation](https://github.com/nicolasBeucher/mamba-imag
 uses the requested grid. The subsequent [component measurement](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L37-L57)
 uses default connectivity. RC1 and RC2 retain both steps.
 
+**Fixed in source, pending release.** `diameterLabelling` uses the selected
+grid for boundary detection and component labelling on 1-, 8- and 32-bit
+images. Omitting `grid` uses the current default. The published RC2 files
+are unchanged.
+
 ### Grid workaround
 
-Match the global grid to the explicit argument for the duration of the call.
+In RC1 and RC2, match the global grid to the explicit argument during the call.
 Save a grid constant because `setDefaultGrid` mutates the default object in place.
 Use this only in a single thread or an isolated process. Record the grid with your results.
 

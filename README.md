@@ -25,7 +25,7 @@ the original algorithms and the `import mamba` interface.
 
 The changelog separates fixes for bugs inherited from Mamba Image 2.0.2
 from fixes for issues introduced in this fork and from new features.
-Before comparing measurements across grids, check the
+In RC1 and RC2, before comparing measurements across grids, check the
 [grid workaround](KNOWN-ISSUES.md#grid-workaround) for `ultimateBuildOpening`
 and `diameterLabelling`.
 

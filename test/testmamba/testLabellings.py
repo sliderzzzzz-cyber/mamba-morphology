@@ -122,6 +122,92 @@ class TestLabellings(unittest.TestCase):
         (x,y) = compare(self.im1_1, self.im1_2, self.im1_3)
         self.assertLess(x, 0)
         
+    def testDiameterLabellingGrid(self):
+        """Count directional boundary pixels independently of the default grid."""
+        even = ((20, 2), (21, 3))
+        odd = ((30, 3), (31, 4), (32, 4))
+        previous = SQUARE if DEFAULT_GRID == SQUARE else HEXAGONAL
+        try:
+            for depth, value in ((1, 1), (8, 73), (32, 0x80000049)):
+                source = imageMb(64, 8, depth)
+                output = imageMb(source, 32)
+                for point in even + odd:
+                    source.setPixel(value, point)
+                if depth != 1:
+                    # An adjacent cell of a different value remains separate.
+                    source.setPixel(9, (33, 4))
+                for default in (HEXAGONAL, SQUARE):
+                    setDefaultGrid(default)
+                    for explicit in (HEXAGONAL, SQUARE, None):
+                        self._checkDirections(source, output, even, odd, default, explicit)
+        finally:
+            setDefaultGrid(previous)
+
+    def _checkDirections(self, source, output, even, odd, default, explicit):
+        depth = source.getDepth()
+        # Counts in directions 1..4 (square) or 1..3 (hexagonal).
+        # Subtract one pixel per same-value link along the chosen direction.
+        # Both diagonals are square links in direction 4. Only the odd-row
+        # diagonal is a hexagonal link (direction 3). The last link is east.
+        square = ((even, (2, 2, 2, 1)), (odd, (3, 3, 2, 2)))
+        hexagonal = ((even[:1], (1, 1, 1)), (even[1:], (1, 1, 1)),
+                     (odd, (3, 2, 2)))
+        grid = default if explicit is None else explicit
+        cells = square if grid == SQUARE else hexagonal
+        axes = 4 if grid == SQUARE else 3
+        for direction in range(1, 2 * axes + 1):
+            with self.subTest(depth=depth, default=default,
+                              explicit=explicit, direction=direction):
+                # Opposite directions use the same axis.
+                axis = (direction - 1) % axes
+                expected = {p: counts[axis] for points, counts in cells
+                            for p in points}
+                if depth != 1:
+                    expected[33, 4] = 1
+                if explicit is None:
+                    diameterLabelling(source, output, direction)
+                else:
+                    diameterLabelling(source, output, direction, grid=explicit)
+                self.assertEqual(DEFAULT_GRID, default)
+                self._checkMap(output, expected)
+
+    def _checkMap(self, output, expected):
+        width, height = output.getSize()
+        for y in range(height):
+            for x in range(width):
+                point = (x, y)
+                self.assertEqual(output.getPixel(point), expected.get(point, 0), point)
+
+    def testPartitionBackgroundGrid(self):
+        """Zero cells need their own connectivity even when diameters hide it."""
+        source = imageMb(64, 8, 8)
+        source.fill(7)
+        holes = ((20, 2), (21, 3))
+        for point in holes:
+            source.setPixel(0, point)
+        mask = imageMb(source, 1)
+        mask.fill(1)
+        output = imageMb(source, 32)
+        previous = SQUARE if DEFAULT_GRID == SQUARE else HEXAGONAL
+        try:
+            for default in (HEXAGONAL, SQUARE):
+                setDefaultGrid(default)
+                for grid in (HEXAGONAL, SQUARE):
+                    with self.subTest(default=default, grid=grid):
+                        size = 2 if grid == SQUARE else 1
+                        measureLabelling(source, mask, output, grid=grid)
+                        self.assertEqual([output.getPixel(p) for p in holes], [size, size])
+                # Old positional calls still follow the current default.
+                size = 2 if default == SQUARE else 1
+                self.assertEqual(partitionLabel(source, output), 2 if size == 2 else 3)
+                for operation, args in ((measureLabelling, (source, mask, output)),
+                                        (areaLabelling, (source, output))):
+                    operation(*args)
+                    self.assertEqual([output.getPixel(p) for p in holes], [size, size])
+                    self.assertEqual(output.getPixel((0, 0)), 64 * 8 - 2)
+        finally:
+            setDefaultGrid(previous)
+
     def testFeretDiameterLabelling(self):
         """ Verifies the labelling of each cell with its Feret diameter"""
         self._genTestImage1(self.im8_1)
