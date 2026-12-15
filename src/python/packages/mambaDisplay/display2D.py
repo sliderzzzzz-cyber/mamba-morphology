@@ -341,7 +341,10 @@ class Display2D(tk.Toplevel):
         filetypes=[("JPEG", "*.jpg"),("PNG", "*.png"),("TIFF", "*.tif"),("BMP", "*.bmp"),("all files","*")]
         f_name = filedialog.asksaveasfilename(defaultextension='.jpg', filetypes=filetypes)
         if f_name:
-            self.im_ref().save(f_name)
+            try:
+                self.im_ref().save(f_name)
+            except (ValueError, OSError) as err:
+                self.popup.err(str(err))
     def pasteFromClipBoard(self):
         # Pastes the image obtained in the clipboard.
         err = core.MB_Convert(self._im_to_paste, self.im_ref().mbIm)

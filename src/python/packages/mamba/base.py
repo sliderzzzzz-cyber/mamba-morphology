@@ -207,10 +207,11 @@ class imageMb:
         """
         Saves the image at 'path'. The filename extension selects the format.
         For 32-bit images, .tif and .tiff store unsigned 32-bit pixels over
-        the full Mamba range. Other formats use Pillow's normal encoder.
-        Make sure the format supports the image depth (e.g. a 32-bit
-        image cannot be stored in JPEG) and use uncompressed format
-        if you wish to reload the image unaltered later.
+        the full Mamba range. PNG stores these images as 16-bit grayscale
+        without scaling. If any value exceeds 65535, save raises ValueError
+        before opening the destination or writing to a named stream.
+        Other formats use Pillow's normal encoder. Make sure the format
+        supports the image depth (e.g. JPEG cannot store 32-bit images).
         You can add a 'palette' to the saved image (note that it may alter the
         pixels value if you wish to reload the image later).
         """
@@ -220,6 +221,16 @@ class imageMb:
                 extension = os.path.splitext(os.fsdecode(filename))[1].lower()
                 if extension in (".tif", ".tiff"):
                     utils.saveUint32Tiff(self, path)
+                    return
+                if extension == ".png":
+                    pilim = utils.convertToPILFormat(self.mbIm)
+                    # Check the same pixels we encode. In mode I, uint32
+                    # labels with the high bit set appear as negative values.
+                    low, high = pilim.getextrema()
+                    if low < 0 or high > 65535:
+                        raise ValueError("PNG labels must be in 0..65535. "
+                                         "Use .tif/.tiff for uint32.")
+                    pilim.convert("I;16").save(path, format="PNG")
                     return
         pilim = utils.convertToPILFormat(self.mbIm)
         if self.mbIm.depth!=32 and palette:

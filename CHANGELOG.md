@@ -11,6 +11,10 @@
   grid to find boundary pixels and group them by component. `measureLabelling`
   and `partitionLabel` accept an optional trailing `grid` argument. All three
   functions use the current default when the argument is omitted.
+- [KI-008](KNOWN-ISSUES.md#ki-008) - `imageMb.save()` writes depth-32 labels
+  from 0 to 65,535 exactly as 16-bit grayscale PNG. Larger labels raise
+  `ValueError` before writing. The 2D viewer shows the error and recommends
+  `.tif` or `.tiff` for the full unsigned range.
 
 ### Packaging fixes for issues introduced in Mamba Morphology
 

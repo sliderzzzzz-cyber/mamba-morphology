@@ -4,7 +4,9 @@ from contextlib import redirect_stdout
 from importlib import import_module
 from io import StringIO
 import os
+from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, call, patch
@@ -26,6 +28,19 @@ def _import_shell_without_displays():
 
 
 class TestInterfaceRegressions(unittest.TestCase):
+
+    def test_save_menu_reports_png_overflow(self):
+        image = mamba.imageMb(64, 2, 32)
+        image.setPixel(2**32 - 1, (0, 0))
+        window = SimpleNamespace(im_ref=lambda: image, popup=Mock())
+        with TemporaryDirectory() as folder:
+            target = Path(folder) / "labels.png"
+            with patch("mambaDisplay.display2D.filedialog.asksaveasfilename",
+                       return_value=str(target)):
+                Display2D.saveImage(window)
+            self.assertFalse(target.exists())
+            window.popup.err.assert_called_once()
+            self.assertIn(".tif/.tiff", window.popup.err.call_args.args[0])
 
     def test_windows_mouse_wheel_zoom(self):
         for window_type in (_imageThreshold, _imageSegment, _imageSuperpose):

@@ -16,7 +16,7 @@ See the [changelog](CHANGELOG.md) for fixes already shipped.
 | [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question |
 | [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Reported limitation |
-| [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Format limitation |
+| [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 
 ## How to read the table
 
@@ -132,15 +132,23 @@ reader and verify the values before analysis.
 ### KI-008
 
 **PNG export.** The [original save path](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/base.py#L206-L220)
-passes images to Pillow. The fork retained that path for PNG. Depending on
-the Pillow version, a 32-bit label map may lose values above 65,535 without
-warning or the encoder may reject it. A preview cannot establish numeric accuracy.
+passes images to Pillow. RC2 still uses that path for PNG. In tests with
+Pillow 11.1.0 and 12.3.0, 65,536 became 65,535 and 4,294,967,295 became zero.
+Only 12.3.0 emitted a deprecation warning. Pillow 13.0.0 rejected mode `I`
+even for small labels and could truncate an existing file before raising an error.
 
 Use `image.save("labels.tif")` or `.tiff`. The RC2 Windows writer produces
 little-endian, single-channel, unsigned classic TIFF. It does not write BigTIFF.
 `Mamba2PIL()` retains the [original Pillow mode I](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/utils.py#L161-L183).
 The bits survive, but Pillow reads the high bit as a sign, so 4,294,967,295
-appears as −1. Saving through Pillow uses its own format conventions.
+appears as −1.
+
+**Fixed in source, pending release.** For depth 32, `image.save("labels.png")`
+writes a 16-bit grayscale PNG without scaling if every label is at most 65,535.
+A larger label raises `ValueError` before Mamba opens the file or writes to a
+named stream. The 2D viewer displays the error and suggests TIFF.
+Calling `mamba.Mamba2PIL(image).save("labels.png")` bypasses this check
+and still depends on Pillow's mode `I` encoder.
 
 ## Packaging and documentation
 

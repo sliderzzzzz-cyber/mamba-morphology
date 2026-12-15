@@ -1,6 +1,6 @@
 # Mamba Morphology 2.1.0rc2 | Supplement to the Mamba Image user manual
 
-This supplement describes changes in RC2 and documents the unreleased fixes for KI-001 and KI-002. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
+This supplement describes changes in RC2 and documents the unreleased fixes for KI-001, KI-002 and KI-008. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
 
 ## Choosing a grid for reconstruction and segmentation
 
@@ -98,7 +98,34 @@ with TemporaryDirectory() as folder:
     assert pixels[1, :4].tolist() == values
 ```
 
-For Pillow operations, `mamba.Mamba2PIL(image)` returns mode `I`. All 32 bits survive, but Pillow interprets the high bit as a sign. For the last label above, `getpixel((3, 1))` returns −1. Calling `mamba.Mamba2PIL(image).save(path)` uses Pillow's TIFF conventions. Loading the new TIFF or a legacy signed Mamba TIFF into a 32-bit Mamba image recovers the original label bits. Avoid PNG for full-range label maps.
+For Pillow operations, `mamba.Mamba2PIL(image)` returns mode `I`. All 32 bits survive, but Pillow interprets the high bit as a sign. For the last label above, `getpixel((3, 1))` returns −1. Calling `mamba.Mamba2PIL(image).save(path)` uses Pillow's TIFF conventions. Loading the new TIFF or a legacy signed Mamba TIFF into a 32-bit Mamba image recovers the original label bits.
+
+## Saving labels as PNG
+
+In the published RC2, use TIFF for 32-bit labels. With the unreleased [KI-008 fix](../KNOWN-ISSUES.md#ki-008), a 32-bit Mamba image can be saved as a 16-bit grayscale PNG if every value is in the range 0–65,535. Mamba preserves each number without scaling. Even a map containing only zeros and ones uses 16 bits per pixel.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import mamba
+from PIL import Image
+
+labels = mamba.imageMb(64, 2, 32)
+values = [0, 255, 256, 65535]
+for x, value in enumerate(values):
+    labels.setPixel(value, (x, 0))
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "labels.png"
+    labels.save(path)
+    with Image.open(path) as saved:
+        assert [saved.getpixel((x, 0)) for x in range(4)] == values
+```
+
+A single value of 65,536 or more raises `ValueError` before Mamba creates or overwrites the file. The 2D viewer shows the same error. Choose `.tif` or `.tiff` explicitly to preserve the full range. The check also applies to named streams such as an open binary file with a `.PnG` extension. Opening a file with `"wb"` yourself truncates it before Mamba can check the labels.
+
+**Saving directly with Pillow.** `mamba.Mamba2PIL(labels).save("labels.png")` bypasses Mamba's check. Depending on the Pillow version, mode `I` can lead to clipped values or a save error.
 
 ## Zoom, scrolling and the shell demo on Windows
 
