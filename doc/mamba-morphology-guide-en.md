@@ -34,6 +34,10 @@ On 1-, 8- and 32-bit inputs, `diameterLabelling`, `measureLabelling` and `partit
 
 In RC1 and RC2, match the global default to the explicitly supplied grid for both `ultimateBuildOpening` and `diameterLabelling`. See the [workaround](../KNOWN-ISSUES.md#grid-workaround).
 
+**Feret diameters ([KI-006](../KNOWN-ISSUES.md#ki-006)).** In RC2 and current source, `feretDiameterLabelling(image, diameters, "horizontal")` uses the current default grid to find connected components. There is no `grid` argument. The two bright pixels above each get 2 on `SQUARE` and 1 on `HEXAGONAL`. The same holds for `"vertical"` in this example.
+
+Width and height include both end pixels. The 8-bit image above is a partition, so its zero-valued cell also gets a width of 64 and a height of 8. On a binary image the background stays zero. The separate function `computeFeretDiameters` measures the whole binary set and uses coordinate differences without adding one.
+
 ## Loading RGB slices into a 3D stack
 
 `image3DMb(path, 8, rgbfilter=(1, 0, 0))` takes the red channel from each RGB slice. Specifying depth 8 gives the same result as using the default depth. Omit `rgbfilter` to use the usual luminance conversion.

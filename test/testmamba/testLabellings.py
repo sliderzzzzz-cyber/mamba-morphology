@@ -208,6 +208,55 @@ class TestLabellings(unittest.TestCase):
         finally:
             setDefaultGrid(previous)
 
+    def testFeretBinaryGrid(self):
+        """Only foreground particles get a Feret diameter on a binary image."""
+        self._checkFeretGrid(1, 0, 1)
+
+    def testFeretPartitionGrid(self):
+        """Disconnected cells with the same value, including zero, stay distinct."""
+        for depth, value in ((8, 73), (32, 0x80000049)):
+            self._checkFeretGrid(depth, 0, value)
+            self._checkFeretGrid(depth, value, 0)
+
+    def _checkFeretGrid(self, depth, background, value):
+        source = imageMb(64, 8, depth)
+        source.fill(background)
+        output = imageMb(source, 32)
+        point = (0, 0)
+        box = [(x, y) for x in range(60, 64) for y in range(5, 8)]
+        # Down-right from an even row and down-left from an odd row.
+        # Each pair splits into two singletons on the hexagonal grid.
+        split = [(10, 2), (11, 3), (20, 3), (19, 4)]
+        # The opposite diagonals are neighbors on both grids.
+        joined = [(30, 2), (29, 3), (40, 3), (41, 4)]
+        for p in [point] + box + split + joined:
+            source.setPixel(value, p)
+        if depth != 1:
+            # Touching the rectangle, with a different value.
+            source.setPixel(73 if depth == 32 else 9, (59, 6))
+
+        previous = SQUARE if DEFAULT_GRID == SQUARE else HEXAGONAL
+        try:
+            for grid in (HEXAGONAL, SQUARE):
+                setDefaultGrid(grid)
+                for axis, direction in enumerate(("horizontal", "vertical")):
+                    with self.subTest(depth=depth, value=value, grid=grid, axis=direction):
+                        # The outer partition cell spans the full image.
+                        expected = {}
+                        if depth != 1:
+                            span = source.getSize()[axis]
+                            expected = {(x, y): span for y in range(8) for x in range(64)}
+                            expected[59, 6] = 1
+                        expected[point] = 1
+                        expected.update(dict.fromkeys(box, (4, 3)[axis]))
+                        expected.update(dict.fromkeys(split, 1 if grid == HEXAGONAL else 2))
+                        expected.update(dict.fromkeys(joined, 2))
+                        feretDiameterLabelling(source, output, direction)
+                        self.assertEqual(DEFAULT_GRID, grid)
+                        self._checkMap(output, expected)
+        finally:
+            setDefaultGrid(previous)
+
     def testFeretDiameterLabelling(self):
         """ Verifies the labelling of each cell with its Feret diameter"""
         self._genTestImage1(self.im8_1)

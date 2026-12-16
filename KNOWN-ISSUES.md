@@ -14,7 +14,7 @@ See the [changelog](CHANGELOG.md) for fixes already shipped.
 | [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question |
+| [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question in RC2, [clarified in source](CHANGELOG.md#unreleased) |
 | [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Reported in RC2, reproduced on generated files |
 | [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-009](#ki-009) | Deflate-compressed big-endian int32 TIFF import | External (Pillow) | High | Open in RC2, workaround available |
@@ -88,13 +88,26 @@ Allocate `residue` at the input depth and `sizes` at depth 32.
 
 ### KI-006
 
-**Feret diameter.** The function has no `grid` argument. For binary images,
-the [original algorithm](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L134-L173) creates a
-coordinate field on a square grid and reconstructs components with the default
-connectivity. These steps serve different purposes. It remains unclear which
-pixels should form a single particle for diagonal contacts. Record the default
-grid and check a representative particle before comparing measurements.
-The mixed grid use alone does not establish a defect.
+**Feret diameter.** The RC2 review raised a question about diagonal contacts.
+The results agree with the connected-component definition. The table retains
+the original classification of the report. No calculation or RC2 file changed.
+
+`feretDiameterLabelling` uses the current `DEFAULT_GRID` for connectivity and
+has no `grid` argument. Binary background stays zero. In 8-bit and 32-bit
+partitions, each connected region of equal value is a separate cell, including
+regions with value zero. The horizontal and vertical labels count columns and
+rows from the minimum through the maximum coordinate, inclusive.
+
+For example, two isolated foreground pixels at `(20, 2)` and `(21, 3)` form
+one particle on `SQUARE` and two on `HEXAGONAL`. Both pixels get 2 on each
+axis on the first grid and 1 on the second. Move the pair down one row and
+both grids give 2. Record the default grid with your measurements.
+
+Serge Beucher's [Labelling Operators](https://www.researchgate.net/publication/281185482_Labelling_Operators_Programming_tricks_with_MAMBA)
+describes the coordinate field and reconstruction in section 2.2.1 and the
+annex. The [Mamba Image 2.0.2 implementation](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L134-L196)
+uses `SQUARE` to generate coordinates. It leaves connectivity to `build` and
+`dualBuild` for particles and to `cellsBuild` for partition cells.
 
 ## Windows display
 

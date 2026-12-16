@@ -33,6 +33,13 @@
   workflow checks the archive after building it. The published RC2 files
   are unchanged. The extra documents go into the source archive only.
 
+### Measurement clarification
+
+- [KI-006](KNOWN-ISSUES.md#ki-006) - Documented and tested how
+  `feretDiameterLabelling` uses the current default grid to identify particles
+  and partition cells. Width and height include both end pixels. The API,
+  calculations and published RC2 files are unchanged.
+
 ### Compatibility notes
 
 - [KI-007](KNOWN-ISSUES.md#ki-007) - Documented an import limitation for

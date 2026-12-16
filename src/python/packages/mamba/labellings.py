@@ -133,11 +133,14 @@ def diameterLabelling(imIn, imOut, dir, grid=mamba.DEFAULT_GRID):
  
 def feretDiameterLabelling(imIn, imOut, direc):
     """
-    The Feret diameter of each connected component of the binary image or the
-    partition image 'imIn' is computed and its value labels the corresponding
-    component. The labelled image is stored in the 32-bit image 'imOut'.
-    If 'direc' is "vertical", the vertical Feret diameter is computed. If it is
-    set to "horizontal", the corresponding diameter is used.    
+    Label each connected component of 'imIn' with its bounding box width
+    (direc="horizontal") or height (direc="vertical") in the 32-bit 'imOut'.
+    Both end pixels count, so a single pixel has diameter 1 on either axis.
+
+    The current DEFAULT_GRID determines connectivity. For binary images,
+    only foreground particles are measured and the background stays zero.
+    For 8-bit and 32-bit partitions, each connected region of equal value
+    is measured separately, including zero-valued cells.
     """
     
     imWrk1 = mamba.imageMb(imIn, 1)
