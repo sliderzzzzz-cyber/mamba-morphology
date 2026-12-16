@@ -11,6 +11,10 @@
   grid to find boundary pixels and group them by component. `measureLabelling`
   and `partitionLabel` accept an optional trailing `grid` argument. All three
   functions use the current default when the argument is omitted.
+- [KI-003](KNOWN-ISSUES.md#ki-003) - The standard 2D viewer checks both
+  dimensions at the next zoom-out step. It keeps the current scale and
+  warns if either dimension would round down to zero. A 256 × 8 strip
+  stops at 32 × 1 pixels (12.5%) and can zoom back in.
 - [KI-008](KNOWN-ISSUES.md#ki-008) - `imageMb.save()` writes depth-32 labels
   from 0 to 65,535 exactly as 16-bit grayscale PNG. Larger labels raise
   `ValueError` before writing. The 2D viewer shows the error and recommends
@@ -73,7 +77,7 @@
   floating-point step count to `range()` under Python 3.
 - Zooming out in those three windows now stops at the last scale that keeps
   both dimensions at least one pixel. This prevents a resize error on narrow
-  images and lets the user zoom back in. The standard viewer still has a
+  images and lets the user zoom back in. In RC2, the standard viewer has a
   [separate zoom issue](KNOWN-ISSUES.md#ki-003).
 - In `superpose` on Windows, pressing `a` could trigger the switch intended
   for Space. Lowercase `a` now zooms out. Space switches between two

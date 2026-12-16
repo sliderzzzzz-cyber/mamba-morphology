@@ -315,14 +315,12 @@ class Display2D(tk.Toplevel):
             self.setZoom(self.zoom+0.25)
     def decreaseZoom(self):
         # ZOOM OUT
-        if self.zoom<=0.25:
-            zoom = self.zoom/2
-            if not (int(self.zoom*self.osize[0])<10 or int(self.zoom*self.osize[0])<10):
-                self.setZoom(zoom)
-            else:
-                self.popup.warn("Cannot zoom out limit reached")
+        zoom = self.zoom / 2 if self.zoom <= 0.25 else self.zoom - 0.25
+        width, height = self.osize
+        if int(width * zoom) < 1 or int(height * zoom) < 1:
+            self.popup.warn("Cannot zoom out limit reached")
         else:
-            self.setZoom(self.zoom-0.25)
+            self.setZoom(zoom)
     def resetZoom(self):
         self.setZoom(1.0)
     def doubleZoom(self):

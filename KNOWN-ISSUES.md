@@ -11,7 +11,7 @@ See the [changelog](CHANGELOG.md) for fixes already shipped.
 | --- | --- | --- | --- | --- |
 | [KI-001](#ki-001) | `ultimateBuildOpening` | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open |
+| [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open |
 | [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question |
@@ -99,12 +99,17 @@ The mixed grid use alone does not establish a defect.
 
 ### KI-003
 
-**Standard viewer.** Zooming a 256 × 8 strip below 12.5% in `image.show()`
+**Standard viewer in RC2.** Zooming a 256 × 8 strip below 12.5% in `image.show()`
 can request a 16 × 0 resize and trigger a Tk callback error. The
 [original zoom check](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mambaDisplay/display2D.py#L314-L325)
 tests the current width twice. The image data remain intact.
 Press lowercase `z` to return to a valid scale. The RC2 lower limit applies
 only to `dynamicThreshold`, `interactiveSegment` and `superpose`.
+
+**Fixed in unreleased source.** The standard viewer keeps the current scale
+and warns when the next zoom-out step would make either display dimension
+zero. A 256 × 8 strip stops at 32 × 1 pixels (12.5%). The next zoom-in step
+returns it to 64 × 2 pixels (25%).
 
 ### KI-004
 

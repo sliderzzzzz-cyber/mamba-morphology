@@ -11,6 +11,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, call, patch
 
+from PIL import Image
+
 import mamba
 import mambaDisplay
 from mambaDisplay.display2D import Display2D
@@ -25,6 +27,24 @@ def _import_shell_without_displays():
         sys.modules.pop("mambaShell", None)
         sys.modules.pop("mambaShell.demo", None)
         return import_module("mambaShell")
+
+
+def _viewer_without_tk(size, zoom):
+    viewer = Display2D.__new__(Display2D)
+    viewer.osize = size
+    viewer.zoom = zoom
+    viewer.dsize = [int(side * zoom) for side in size]
+    viewer.csize = (256, 256)
+    viewer.canvas = Mock()
+    viewer.canvas_hb = Mock()
+    viewer.canvas_vb = Mock()
+    viewer.popup = Mock()
+    viewer.title = Mock()
+    viewer.frozen = False
+    viewer.imid = None
+    viewer.im_ref = lambda: SimpleNamespace(getName=lambda: "test", getDepth=lambda: 8)
+    viewer.pilImage = Mock(wraps=Image.new("L", size))
+    return viewer
 
 
 class TestInterfaceRegressions(unittest.TestCase):
@@ -105,6 +125,77 @@ class TestInterfaceRegressions(unittest.TestCase):
 
                 canvas.xview_moveto.assert_called_once_with(0.25)
                 canvas.yview_moveto.assert_called_once_with(expected_y)
+
+    def test_standard_viewer_zoom_out_limit(self):
+        controls = (
+            ("keyboardEvent", SimpleNamespace(char="a"), SimpleNamespace(char="z")),
+            ("mouseEvent", SimpleNamespace(type="38", delta=-120),
+             SimpleNamespace(type="38", delta=120)),
+            ("mouseEvent", SimpleNamespace(type="4", num=5),
+             SimpleNamespace(type="4", num=4)),
+        )
+        cases = (
+            ((256, 8), 0.25, 0.125, (32, 1), (64, 2)),
+            ((64, 256), 1 / 32, 1 / 64, (1, 4), (2, 8)),
+            ((256, 256), 1 / 128, 1 / 256, (1, 1), (2, 2)),
+            ((256, 2), 0.75, 0.5, (128, 1), (192, 1)),
+        )
+        for handler, smaller, larger in controls:
+            for size, start, minimum, minimum_size, restored_size in cases:
+                with self.subTest(control=smaller, size=size):
+                    viewer = _viewer_without_tk(size, start)
+                    handle = getattr(viewer, handler)
+                    with patch("mambaDisplay.display2D.ImageTk.PhotoImage") as photo:
+                        handle(smaller)
+                        self.assertEqual((viewer.zoom, tuple(viewer.dsize)),
+                                         (minimum, minimum_size))
+                        self.assertEqual(photo.call_args.args[0].size, minimum_size)
+                        viewer.popup.warn.assert_not_called()
+                        viewer.pilImage.resize.reset_mock()
+                        viewer.canvas.reset_mock()
+                        viewer.title.reset_mock()
+
+                        handle(smaller)
+                        handle(smaller)
+                        self.assertEqual((viewer.zoom, tuple(viewer.dsize)),
+                                         (minimum, minimum_size))
+                        viewer.pilImage.resize.assert_not_called()
+                        self.assertEqual(viewer.canvas.mock_calls, [])
+                        viewer.title.assert_not_called()
+                        self.assertEqual(viewer.popup.warn.call_args_list,
+                                         [call("Cannot zoom out limit reached")] * 2)
+
+                        handle(larger)
+                        self.assertEqual((viewer.zoom, tuple(viewer.dsize)),
+                                         (start, restored_size))
+                        self.assertEqual(photo.call_args.args[0].size, restored_size)
+                        self.assertEqual(photo.call_count, 2)
+
+    def test_standard_viewer_zoom_menu(self):
+        viewer = _viewer_without_tk((256, 8), 0.25)
+        with patch("mambaDisplay.display2D.tk.Menu") as menu, patch(
+                "mambaDisplay.display2D.ImageTk.PhotoImage") as photo:
+            viewer.createContextMenu()
+            commands = {
+                entry.kwargs["label"]: entry.kwargs["command"]
+                for entry in menu.return_value.add_command.call_args_list
+                if "command" in entry.kwargs
+            }
+
+            # One Windows event can carry several wheel notches.
+            viewer.mouseEvent(SimpleNamespace(type="38", delta=-360))
+            self.assertEqual((viewer.zoom, tuple(viewer.dsize)), (0.125, (32, 1)))
+            self.assertEqual(viewer.pilImage.resize.call_count, 1)
+            self.assertEqual(viewer.popup.warn.call_count, 2)
+
+            for label, zoom, size in (("100%", 1.0, (256, 8)),
+                                      ("200%", 2.0, (512, 16)),
+                                      ("100%", 1.0, (256, 8))):
+                with self.subTest(label=label, start=viewer.zoom):
+                    commands[label]()
+                    self.assertEqual((viewer.zoom, tuple(viewer.dsize)), (zoom, size))
+                    self.assertEqual(photo.call_args.args[0].size, size)
+            self.assertEqual(viewer.popup.warn.call_count, 2)
 
     def test_shell_demo_pause(self):
         shell = _import_shell_without_displays()
