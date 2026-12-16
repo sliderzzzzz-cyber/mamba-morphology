@@ -34,6 +34,31 @@ except ImportError:
 from . import constants
 
 
+def _initial_zoom(size):
+    """Choose the initial scale and pixel dimensions for an interactive dialog."""
+    width, height = size
+    zoom = 1.0
+    if max(width, height) > constants._MAX:
+        # Fit the longer side, stopping before either side would vanish.
+        while max(width, height) > constants._MAX and min(width, height) >= 2:
+            width //= 2
+            height //= 2
+            zoom /= 2
+    else:
+        # Enlarge a short side only if the next step still fits both sides.
+        while min(width, height) < constants._MIN and 2 * max(width, height) <= constants._MAX:
+            width *= 2
+            height *= 2
+            zoom *= 2
+    return zoom, [width, height]
+
+
+def _dialog_icon_size(size):
+    """Fit the icon while keeping at least one pixel on each side."""
+    longest = max(size)
+    return tuple(max(1, constants._icon_max_size * side // longest) for side in size)
+
+
 def _zoom_out(window):
     """Apply one zoom-out step if both dimensions still fit at least one pixel."""
     current_zoom = window.zoom
@@ -75,16 +100,7 @@ class _imageThreshold(tk.Toplevel):
     def body(self):
         # Size of the image, canvas and display.
         self.osize = [self.mbIm.width,self.mbIm.height]
-        imsize = self.osize[:]
-        self.zoom = 1.0
-        while imsize < [constants._MIN, constants._MIN]:
-            imsize[0] = imsize[0]*2
-            imsize[1] = imsize[1]*2
-            self.zoom = self.zoom*2
-        while imsize > [constants._MAX, constants._MAX]:
-            imsize[0] = imsize[0]//2
-            imsize[1] = imsize[1]//2
-            self.zoom = self.zoom/2
+        self.zoom, imsize = _initial_zoom(self.osize)
         
         self.title('thresholder - %d%%' % (int(self.zoom*100)))
         self.csize = imsize[:]
@@ -285,8 +301,7 @@ class _imageThreshold(tk.Toplevel):
         
         err = core.MB_Thresh(self.mbIm, self.mbImThresh, self.low, self.high)
         self.pilImage = utils.convertToPILFormat(self.mbImThresh)
-        m = max(self.osize)
-        icon_size = ((constants._icon_max_size*self.osize[0])//m,(constants._icon_max_size*self.osize[1])//m)
+        icon_size = _dialog_icon_size(self.osize)
         self.icon = ImageTk.PhotoImage(self.pilImage.resize(icon_size, Image.NEAREST))
         self.tk.call('wm','iconphoto', self._w, self.icon)
         self.drawImage()
@@ -374,16 +389,7 @@ class _imageSegment(tk.Toplevel):
     def body(self):
         # Size of the image, canvas and display.
         self.osize = list(self.imIn.getSize())
-        imsize = self.osize[:]
-        self.zoom = 1.0
-        while imsize < [constants._MIN, constants._MIN]:
-            imsize[0] = imsize[0]*2
-            imsize[1] = imsize[1]*2
-            self.zoom = self.zoom*2
-        while imsize > [constants._MAX, constants._MAX]:
-            imsize[0] = imsize[0]//2
-            imsize[1] = imsize[1]//2
-            self.zoom = self.zoom/2
+        self.zoom, imsize = _initial_zoom(self.osize)
         
         self.title('interactive segment - %d%%' % (int(self.zoom*100)))
         self.csize = imsize[:]
@@ -607,8 +613,7 @@ class _imageSegment(tk.Toplevel):
         else:
             mamba.convert(self.imIn, self.imWrk)
             self.pilImage = utils.convertToPILFormat(self.imWrk.mbIm)
-        m = max(self.osize)
-        icon_size = ((constants._icon_max_size*self.osize[0])//m,(constants._icon_max_size*self.osize[1])//m)
+        icon_size = _dialog_icon_size(self.osize)
         self.icon = ImageTk.PhotoImage(self.pilImage.resize(icon_size, Image.NEAREST))
         self.tk.call('wm','iconphoto', self._w, self.icon)
         self.drawImage()
@@ -690,16 +695,7 @@ class _imageSuperpose(tk.Toplevel):
     def body(self):
         # Size of the image, canvas and display
         self.osize = list(self.Im1.getSize())
-        imsize = self.osize[:]
-        self.zoom = 1.0
-        while imsize < [constants._MIN, constants._MIN]:
-            imsize[0] = imsize[0]*2
-            imsize[1] = imsize[1]*2
-            self.zoom = self.zoom*2
-        while imsize > [constants._MAX, constants._MAX]:
-            imsize[0] = imsize[0]//2
-            imsize[1] = imsize[1]//2
-            self.zoom = self.zoom/2
+        self.zoom, imsize = _initial_zoom(self.osize)
         self.csize = imsize[:]
         self.dsize = imsize[:]
         self.imid = None
@@ -878,8 +874,7 @@ class _imageSuperpose(tk.Toplevel):
             return
         
         self.pilImage.putpalette(palette)
-        m = max(self.osize)
-        icon_size = ((constants._icon_max_size*self.osize[0])//m,(constants._icon_max_size*self.osize[1])//m)
+        icon_size = _dialog_icon_size(self.osize)
         self.icon = ImageTk.PhotoImage(self.pilImage.resize(icon_size, Image.NEAREST))
         self.tk.call('wm','iconphoto', self._w, self.icon)
         self.drawImage()
@@ -961,8 +956,7 @@ class _imageSuperpose(tk.Toplevel):
         self.pilImage = utils.convertToPILFormat(self.ImOut.mbIm)
         if palette:
             self.pilImage.putpalette(palette)
-        m = max(self.osize)
-        icon_size = ((constants._icon_max_size*self.osize[0])//m,(constants._icon_max_size*self.osize[1])//m)
+        icon_size = _dialog_icon_size(self.osize)
         self.icon = ImageTk.PhotoImage(self.pilImage.resize(icon_size, Image.NEAREST))
         self.tk.call('wm','iconphoto', self._w, self.icon)
         self.drawImage()

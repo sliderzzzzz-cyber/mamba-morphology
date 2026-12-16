@@ -9,12 +9,13 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, call, patch
+from unittest.mock import DEFAULT, Mock, call, patch
 
 from PIL import Image
 
 import mamba
 import mambaDisplay
+from mambaDisplay import extra
 from mambaDisplay.display2D import Display2D
 from mambaDisplay.extra import _imageSegment, _imageSuperpose, _imageThreshold
 
@@ -61,6 +62,62 @@ class TestInterfaceRegressions(unittest.TestCase):
             self.assertFalse(target.exists())
             window.popup.err.assert_called_once()
             self.assertIn(".tif/.tiff", window.popup.err.call_args.args[0])
+
+    def test_interactive_dialogs_initial_zoom(self):
+        # Requested size, actual Mamba size, initial zoom and rendered size.
+        cases = (
+            ((63, 255), (64, 256), 2.0, (128, 512)),
+            ((255, 63), (256, 64), 2.0, (512, 128)),
+            ((256, 7), (256, 8), 2.0, (512, 16)),
+            ((127, 127), (128, 128), 2.0, (256, 256)),
+            ((256, 256), (256, 256), 1.0, (256, 256)),
+            ((512, 512), (512, 512), 1.0, (512, 512)),
+            ((127, 257), (128, 258), 1.0, (128, 258)),
+            ((255, 513), (256, 514), 0.5, (128, 257)),
+            ((127, 1025), (128, 1026), 0.25, (32, 256)),
+            ((32768, 64), (32768, 64), 1 / 64, (512, 1)),
+            ((63, 32767), (64, 32768), 1 / 64, (1, 512)),
+            ((2048, 1), (2048, 2), 0.5, (1024, 1)),
+        )
+
+        def init_toplevel(window, master):
+            window.tk = Mock()
+            window._w = ".dialog"
+
+        # Run the dialog constructors and render through Pillow with only Tk
+        # widgets and PhotoImage replaced.
+        with patch.object(extra.tk.Toplevel, "__init__", init_toplevel), patch.multiple(
+                extra.tk.Toplevel, bind=DEFAULT, columnconfigure=DEFAULT, focus_set=DEFAULT,
+                grab_set=DEFAULT, protocol=DEFAULT, rowconfigure=DEFAULT, title=DEFAULT,
+                update=DEFAULT, wait_window=DEFAULT), patch.multiple(
+                extra.tk, Canvas=DEFAULT, StringVar=DEFAULT) as widgets, patch.multiple(
+                extra.ttk, Button=DEFAULT, Frame=DEFAULT, Label=DEFAULT, Scrollbar=DEFAULT), \
+                patch.object(extra.ImageTk, "PhotoImage") as photo:
+            widgets["Canvas"].side_effect = lambda *args, **kwargs: Mock()
+            for requested, aligned, zoom, displayed in cases:
+                image = mamba.imageMb(*requested, 8)
+                out = mamba.imageMb(image, 32)
+                other = mamba.imageMb(image, 8)
+                self.assertEqual(image.getSize(), aligned)
+                for window_type, args in (
+                        (_imageThreshold, (image.mbIm,)),
+                        (_imageSegment, (image, out)),
+                        (_imageSuperpose, (image, other))):
+                    with self.subTest(window=window_type.__name__, size=aligned):
+                        photo.reset_mock()
+                        window = window_type(*args)
+                        self.assertEqual(tuple(window.osize), aligned)
+                        self.assertEqual(window.zoom, zoom)
+                        self.assertEqual(tuple(window.csize), displayed)
+                        self.assertEqual(tuple(window.dsize), displayed)
+                        self.assertIsNot(window.csize, window.dsize)
+                        width, height = displayed
+                        window.canvas.config.assert_called_once_with(
+                            width=width, height=height, scrollregion=(0, 0, width - 1, height - 1))
+                        self.assertEqual(photo.call_count, 2)
+                        icon, frame = [entry.args[0] for entry in photo.call_args_list]
+                        self.assertGreaterEqual(min(icon.size), 1)
+                        self.assertEqual(frame.size, displayed)
 
     def test_windows_mouse_wheel_zoom(self):
         for window_type in (_imageThreshold, _imageSegment, _imageSuperpose):

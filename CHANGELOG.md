@@ -15,6 +15,10 @@
   dimensions at the next zoom-out step. It keeps the current scale and
   warns if either dimension would round down to zero. A 256 × 8 strip
   stops at 32 × 1 pixels (12.5%) and can zoom back in.
+- [KI-004](KNOWN-ISSUES.md#ki-004) - `dynamicThreshold`, `interactiveSegment`,
+  and `superpose` check both dimensions when choosing the initial zoom.
+  A 64 × 256 frame opens at 128 × 512 pixels with the default bounds.
+  Very narrow frames retain at least one display pixel on each side.
 - [KI-008](KNOWN-ISSUES.md#ki-008) - `imageMb.save()` writes depth-32 labels
   from 0 to 65,535 exactly as 16-bit grayscale PNG. Larger labels raise
   `ValueError` before writing. The 2D viewer shows the error and recommends

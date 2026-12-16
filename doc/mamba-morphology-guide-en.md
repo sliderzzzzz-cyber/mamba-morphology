@@ -129,6 +129,8 @@ A single value of 65,536 or more raises `ValueError` before Mamba creates or ove
 
 ## Zoom, scrolling and the shell demo on Windows
 
+**Initial scale in interactive dialogs.** With the unreleased [KI-004 fix](../KNOWN-ISSUES.md#ki-004), `dynamicThreshold`, `interactiveSegment` and `superpose` choose a power-of-two scale using both dimensions. With the default bounds of 256 and 512 pixels, a 64 × 256 image opens at 200% (128 × 512 pixels), and a 256 × 8 strip opens at 200% (512 × 16 pixels). The maximum takes priority over the minimum when the bounds conflict, provided both displayed sides remain at least one pixel.
+
 **Interactive windows.** In `dynamicThreshold`, `interactiveSegment` and `superpose`, scroll down or press lowercase `a` to zoom out. Scroll up or press `z` to zoom in. One step from 100% gives 75% or 125%. If either dimension would round down to zero, the window keeps the previous scale. A 256 × 8 strip stops at 32 × 1 pixels (12.5%, shown as 12%). Zooming in once gives 64 × 2 pixels (25%). In `superpose`, Space toggles between two grayscale inputs. Binary overlays keep the same combined view.
 
 **Standard viewer.** Starting with the unreleased [KI-003 fix](../KNOWN-ISSUES.md#ki-003), scrolling down or pressing lowercase `a` in `image.show()` stops at the last scale that keeps both display dimensions at least one pixel. A 256 × 8 strip stops at 32 × 1 pixels (12.5%, shown as 12%). Another zoom-out attempt displays “Cannot zoom out limit reached”. Press `z` or scroll up once to return to 64 × 2 pixels (25%). The context menu offers 100% and 200%.

@@ -12,7 +12,7 @@ See the [changelog](CHANGELOG.md) for fixes already shipped.
 | [KI-001](#ki-001) | `ultimateBuildOpening` | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open |
+| [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
 | [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question |
 | [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Reported in RC2, reproduced on generated files |
@@ -114,10 +114,16 @@ returns it to 64 × 2 pixels (25%).
 
 ### KI-004
 
-**Initial scale.** Those three dialogs may open a 64 × 256 image at 400%
+**Initial scale in RC2.** Those three dialogs may open a 64 × 256 image at 400%
 (256 × 1024). The [original sizing loop](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mambaDisplay/extra.py#L68-L81)
 compares lists in width-first order, so a tall image can exceed the height limit.
 Press `a` or scroll down to reduce the scale.
+
+**Fixed in unreleased source.** All three dialogs check both dimensions
+when choosing the initial scale. With the default bounds of 256 and 512
+pixels, a 64 × 256 image opens at 200% (128 × 512 pixels). If the two bounds
+cannot both be met at a power-of-two scale, the dialogs keep both dimensions
+at least one pixel and stay within the maximum whenever possible.
 
 **Space in `superpose`.** The [original display modes](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mambaDisplay/extra.py#L947-L995)
 remain in use. Space switches two grayscale images. If either input is binary,
