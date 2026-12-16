@@ -29,21 +29,24 @@ In RC1 and RC2, before comparing measurements across grids, check the
 [grid workaround](KNOWN-ISSUES.md#grid-workaround) for `ultimateBuildOpening`
 and `diameterLabelling`.
 
-## Installing 2.1.0rc2 on Windows
+## Installing the 2.1.0rc3 review build on Windows
 
-The pre-release wheel targets 64-bit Windows and 64-bit CPython 3.13.
-Download `mamba_morphology-2.1.0rc2-cp313-cp313-win_amd64.whl` from the
-[GitHub releases page](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases).
-Open PowerShell in the folder containing the wheel. With Python 3.13 selected,
-create a fresh environment and install the wheel:
+RC3 is an unpublished candidate. Use the local wheel for standard CPython
+3.13 on Windows x64. Check its SHA-256 against the review manifest using
+[the installation instructions](INSTALL.md). Open PowerShell in the wheel
+directory with Python 3.13 selected.
+
+Before importing big-endian TIFFs, see [KI-007](KNOWN-ISSUES.md#ki-007)
+and [KI-009](KNOWN-ISSUES.md#ki-009). A compressed signed image can load
+with incorrect values and no warning.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .\mamba_morphology-2.1.0rc2-cp313-cp313-win_amd64.whl
-.\.venv\Scripts\python.exe -c "import mamba; print(mamba.VERSION)"
+.\.venv\Scripts\python.exe -m pip install .\mamba_morphology-2.1.0rc3-cp313-cp313-win_amd64.whl
+.\.venv\Scripts\python.exe -I -c "import mamba; print(mamba.VERSION)"
 ```
 
-The last command should print `2.1.0rc2`. The distribution is called
+The last command should print `2.1.0rc3`. The distribution is called
 `mamba-morphology`; existing scripts can continue to use `import mamba`.
 A fresh environment avoids a package-name collision with older Mamba installations.
 The wheel includes the 2D and 3D packages, the display package and Mamba Shell.

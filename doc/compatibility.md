@@ -4,7 +4,9 @@ The [Compatibility workflow](https://github.com/sliderzzzzz-cyber/mamba-morpholo
 current source on standard 64-bit CPython. These are test targets. A published
 wheel still requires the Python ABI and platform named in its filename. For
 [2.1.0rc2](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0rc2)
-that is CPython 3.13 on Windows x64.
+that is CPython 3.13 on Windows x64. The local 2.1.0rc3 review wheel
+targets the same platform. Match every job to the full RC3 commit SHA.
+A successful run on an earlier commit does not verify this candidate.
 
 | Runner | CPython | Pillow | Role |
 | --- | --- | --- | --- |

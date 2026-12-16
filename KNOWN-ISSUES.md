@@ -1,23 +1,26 @@
-# Known issues in Mamba Morphology 2.1.0rc2
+# Mamba Morphology 2.1.0rc3 issue register
 
-For quantitative work in RC2, check **KI-001** and **KI-002** before comparing measurements
-across grids. Both calls can return a plausible result without warning.
-For 32-bit label maps, use `image.save("labels.tif")` to preserve the full range.
+**Open TIFF risks.** A Deflate-compressed big-endian signed 32-bit image
+can load with incorrect values and no warning ([KI-009](#ki-009)).
+Big-endian unsigned 32-bit files can fail to open ([KI-007](#ki-007)).
+Keep the original and verify the pixel values independently before measurement.
 
-The table describes [RC2](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0rc2).
-See the [changelog](CHANGELOG.md) for fixes already shipped.
+The table compares [RC2](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0rc2)
+with the unpublished [RC3 candidate](CHANGELOG.md#210rc3). Fixed entries
+describe changes in the candidate source. See the build report for checks
+on a specific distribution.
 
-| ID | Affected operation or file | Origin | Severity | RC2 status |
+| ID | Affected operation or file | Origin | Severity | RC2 → RC3 |
 | --- | --- | --- | --- | --- |
-| [KI-001](#ki-001) | `ultimateBuildOpening` | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question in RC2, [clarified in source](CHANGELOG.md#unreleased) |
-| [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Reported in RC2, reproduced on generated files |
-| [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
-| [KI-009](#ki-009) | Deflate-compressed big-endian int32 TIFF import | External (Pillow) | High | Open in RC2, workaround available |
+| [KI-001](#ki-001) | `ultimateBuildOpening` | Inherited | Medium | Open in RC2, [fixed in RC3](CHANGELOG.md#210rc3) |
+| [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open in RC2, [fixed in RC3](CHANGELOG.md#210rc3) |
+| [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open in RC2, [fixed in RC3](CHANGELOG.md#210rc3) |
+| [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open in RC2, [fixed in RC3](CHANGELOG.md#210rc3) |
+| [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in RC3](CHANGELOG.md#210rc3) |
+| [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Inherited behavior | Unrated | RC2 question [clarified in RC3](CHANGELOG.md#210rc3), no defect confirmed |
+| [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Open in both, reproduced on generated files |
+| [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Open in RC2, [fixed in RC3](CHANGELOG.md#210rc3) |
+| [KI-009](#ki-009) | Deflate-compressed big-endian int32 TIFF import | External (Pillow) | High | Open in both, workaround available |
 
 ## How to read the table
 
@@ -45,7 +48,7 @@ The [original erosion and reconstruction](https://github.com/nicolasBeucher/mamb
 use the requested structuring element and the global reconstruction grid respectively.
 The same calls remain in RC1 and RC2. Use the [grid workaround](#grid-workaround) for those releases.
 
-**Fixed in source, pending release.** Every erosion and reconstruction uses
+**Fixed in RC3 source.** Every erosion and reconstruction uses
 the selected grid. Omitting `grid` uses the current default.
 
 ### KI-002
@@ -56,7 +59,7 @@ The [original boundary calculation](https://github.com/nicolasBeucher/mamba-imag
 uses the requested grid. The subsequent [component measurement](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L37-L57)
 uses default connectivity. RC1 and RC2 retain both steps.
 
-**Fixed in source, pending release.** `diameterLabelling` uses the selected
+**Fixed in RC3 source.** `diameterLabelling` uses the selected
 grid for boundary detection and component labelling on 1-, 8- and 32-bit
 images. Omitting `grid` uses the current default. The published RC2 files
 are unchanged.
@@ -89,8 +92,8 @@ Allocate `residue` at the input depth and `sizes` at depth 32.
 ### KI-006
 
 **Feret diameter.** The RC2 review raised a question about diagonal contacts.
-The results agree with the connected-component definition. The table retains
-the original classification of the report. No calculation or RC2 file changed.
+The results agree with the connected-component definition. RC3 documents and tests
+this behavior. The calculation and API are unchanged.
 
 `feretDiameterLabelling` uses the current `DEFAULT_GRID` for connectivity and
 has no `grid` argument. Binary background stays zero. In 8-bit and 32-bit
@@ -120,7 +123,7 @@ tests the current width twice. The image data remain intact.
 Press lowercase `z` to return to a valid scale. The RC2 lower limit applies
 only to `dynamicThreshold`, `interactiveSegment` and `superpose`.
 
-**Fixed in unreleased source.** The standard viewer keeps the current scale
+**Fixed in RC3 source.** The standard viewer keeps the current scale
 and warns when the next zoom-out step would make either display dimension
 zero. A 256 × 8 strip stops at 32 × 1 pixels (12.5%). The next zoom-in step
 returns it to 64 × 2 pixels (25%).
@@ -132,7 +135,7 @@ returns it to 64 × 2 pixels (25%).
 compares lists in width-first order, so a tall image can exceed the height limit.
 Press `a` or scroll down to reduce the scale.
 
-**Fixed in unreleased source.** All three dialogs check both dimensions
+**Fixed in RC3 source.** All three dialogs check both dimensions
 when choosing the initial scale. With the default bounds of 256 and 512
 pixels, a 64 × 256 image opens at 200% (128 × 512 pixels). If the two bounds
 cannot both be met at a power-of-two scale, the dialogs keep both dimensions
@@ -188,8 +191,8 @@ if copy.dtype.name != "uint32" or not np.array_equal(copy, labels):
 ```
 
 All eight labels survived this conversion and both Mamba loading paths.
-The RC2 Windows writer already uses `II`. Legacy signed Mamba TIFFs still
-round-trip through mode `I` with their label bits intact.
+The RC2 Windows writer already uses `II`. The tested legacy signed Mamba
+files retained their bits. See [KI-009](#ki-009) for compressed signed MM files.
 
 ### KI-008
 
@@ -205,7 +208,7 @@ little-endian, single-channel, unsigned classic TIFF. It does not write BigTIFF.
 The bits survive, but Pillow reads the high bit as a sign, so 4,294,967,295
 appears as −1.
 
-**Fixed in source, pending release.** For depth 32, `image.save("labels.png")`
+**Fixed in RC3 source.** For depth 32, `image.save("labels.png")`
 writes a 16-bit grayscale PNG without scaling if every label is at most 65,535.
 A larger label raises `ValueError` before Mamba opens the file or writes to a
 named stream. The 2D viewer displays the error and suggests TIFF.
@@ -270,13 +273,13 @@ lacks `doc/mamba-morphology-guide.md`. Use the
 [English supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/download/v2.1.0rc2/USER-GUIDE.md)
 or the [Russian supplement in the repository](doc/mamba-morphology-guide.md).
 
-**Fixed in source, pending release.** New source distributions include
+**Fixed in RC3 source.** New source distributions include
 the [English supplement](doc/mamba-morphology-guide-en.md), the Russian
 supplement, [installation instructions](INSTALL.md), [compatibility notes](doc/compatibility.md),
 the original manual sources, the changelog and this register. The published
 RC2 archive remains unchanged.
 
-The wheel targets Windows x64, standard CPython 3.13 and the x64 Microsoft
+The review wheel targets Windows x64, standard CPython 3.13 and the x64 Microsoft
 Visual C++ runtime. The display tools require Tk. The realtime extension is separate.
 
 **Test coverage.** The fork's [partial-build tests](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/a045e585a77e76ba7038647253821223e2c123d0/test/testmamba/testGridPropagation.py)

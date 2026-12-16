@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-### Fixes for issues inherited from Mamba Image
+### 2.1.0rc3
+
+Local review candidate based on `v2.1.0rc2`. The published RC2 files are unchanged.
+
+#### Fixes for issues inherited from Mamba Image
 
 - [KI-001](KNOWN-ISSUES.md#ki-001) - `ultimateBuildOpening` uses the selected
   grid for both erosion and reconstruction at every iteration. Omitting `grid`
@@ -24,7 +28,7 @@
   `ValueError` before writing. The 2D viewer shows the error and recommends
   `.tif` or `.tiff` for the full unsigned range.
 
-### Packaging fixes for issues introduced in Mamba Morphology
+#### Packaging fixes for issues introduced in Mamba Morphology
 
 - [KI-005](KNOWN-ISSUES.md#ki-005) — the RC2 source archive omitted the
   supplement linked from its README. New source builds include both languages,
@@ -33,14 +37,14 @@
   workflow checks the archive after building it. The published RC2 files
   are unchanged. The extra documents go into the source archive only.
 
-### Measurement clarification
+#### Measurement clarification
 
 - [KI-006](KNOWN-ISSUES.md#ki-006) - Documented and tested how
   `feretDiameterLabelling` uses the current default grid to identify particles
   and partition cells. Width and height include both end pixels. The API,
   calculations and published RC2 files are unchanged.
 
-### Compatibility notes
+#### Compatibility notes
 
 - [KI-007](KNOWN-ISSUES.md#ki-007) - Documented an import limitation for
   big-endian unsigned 32-bit TIFFs. On the tested files, Pillow rejected
@@ -48,17 +52,24 @@
   lossless conversion of the label values to little-endian TIFF. The
   loader, dependencies and published RC2 packages are unchanged.
 
-### Testing infrastructure added in Mamba Morphology
+- [KI-009](KNOWN-ISSUES.md#ki-009) - On tested Deflate-compressed
+  big-endian signed 32-bit TIFFs, Pillow silently reversed pixel bytes.
+  Both TIFF limitations remain open. See the register for conversion steps.
+
+#### Testing infrastructure added in Mamba Morphology
+
+- Corrected the 3D median test to use the upper median on exact half
+  splits and added reproducible boundary cases. The calculation is unchanged.
 
 - Added six core and two experimental GitHub Actions jobs for Windows and
   Linux. Each builds a wheel from the source distribution and runs the
   full suite against the installed package. See the [test matrix](doc/compatibility.md).
 
-### Documentation corrections for issues introduced in Mamba Morphology
+#### Documentation corrections for issues introduced in Mamba Morphology
 
 - The RC2 changelog overstated the scope of the grid fixes. The list below
   now names each corrected operation. [KI-001](KNOWN-ISSUES.md#ki-001)
-  and [KI-002](KNOWN-ISSUES.md#ki-002) remain open.
+  and [KI-002](KNOWN-ISSUES.md#ki-002) affect RC2 and are fixed in RC3.
 - The RC2 guide and changelog described Space as switching every pair of
   inputs in `superpose`. Only two grayscale inputs switch visibly.
   The key binding bug came from Mamba Image. The fork introduced the
@@ -105,8 +116,8 @@
 
 - `imageMb.save()` exports a depth-32 image to `.tif` or `.tiff` as a
   single-channel, unsigned 32-bit TIFF. External readers can now recover the
-  full range from 0 to 4,294,967,295. Mamba can also reload legacy signed TIFF
-  files without changing pixel bits. `Mamba2PIL()` retains Pillow mode `I`
+  full range from 0 to 4,294,967,295. The tested legacy Mamba TIFFs retained
+  their pixel bits. See [KI-009](KNOWN-ISSUES.md#ki-009) for other signed TIFFs. `Mamba2PIL()` retains Pillow mode `I`
   and its signed interpretation.
 - Added a Russian user-guide supplement with examples of the corrected grid
   propagation, RGB stack loading, bit-plane insertion, TIFF export and Windows

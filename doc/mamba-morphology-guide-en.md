@@ -1,6 +1,6 @@
-# Mamba Morphology 2.1.0rc2 | Supplement to the Mamba Image user manual
+# Mamba Morphology 2.1.0rc3 | Supplement to the Mamba Image user manual
 
-This supplement describes changes in RC2 and documents the unreleased fixes for KI-001, KI-002 and KI-008. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
+This supplement covers the unpublished RC3 candidate and retains notes for RC1 and RC2. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
 
 ## Choosing a grid for reconstruction and segmentation
 
@@ -26,15 +26,15 @@ The square grid connects these two pixels. The hexagonal grid leaves them separa
 
 For Beucher's hierarchical segmentation, use the same grid when computing a valued watershed with `valuedWatershed` and when calling `waterfalls`. The latter takes a watershed image, fills an output image and returns the number of levels. The grid corrections in `hierarchy` and `hierarchicalLevel` also affect `enhancedWaterfalls` and `segmentByP`. In `multiplePoints` the chosen neighborhood now applies to skeleton endpoint detection.
 
-With the unreleased [KI-001 fix](../KNOWN-ISSUES.md#ki-001), `ultimateBuildOpening(image, residue, sizes, grid=mamba.SQUARE)` uses the square grid for erosion and reconstruction at every iteration. Pass `mamba.HEXAGONAL` for hexagonal connectivity or omit `grid` to use the current default. Allocate `residue` at the input depth and `sizes` at depth 32.
+With the RC3 [KI-001 fix](../KNOWN-ISSUES.md#ki-001), `ultimateBuildOpening(image, residue, sizes, grid=mamba.SQUARE)` uses the square grid for erosion and reconstruction at every iteration. Pass `mamba.HEXAGONAL` for hexagonal connectivity or omit `grid` to use the current default. Allocate `residue` at the input depth and `sizes` at depth 32.
 
-With the unreleased [KI-002 fix](../KNOWN-ISSUES.md#ki-002), `diameterLabelling` uses the same grid to find directional boundary pixels and to group them by component. For the two pixels above, `diameters = mamba.imageMb(image, 32)` followed by `mamba.diameterLabelling(image, diameters, 1, grid=mamba.SQUARE)` gives 2 at both pixels. With `grid=mamba.HEXAGONAL` each pixel forms its own component and gets 1. The background stays zero on both grids.
+With the RC3 [KI-002 fix](../KNOWN-ISSUES.md#ki-002), `diameterLabelling` uses the same grid to find directional boundary pixels and to group them by component. For the two pixels above, `diameters = mamba.imageMb(image, 32)` followed by `mamba.diameterLabelling(image, diameters, 1, grid=mamba.SQUARE)` gives 2 at both pixels. With `grid=mamba.HEXAGONAL` each pixel forms its own component and gets 1. The background stays zero on both grids.
 
 On 1-, 8- and 32-bit inputs, `diameterLabelling`, `measureLabelling` and `partitionLabel` use the current default when you omit `grid`. You can pass `grid` by name to all three functions.
 
 In RC1 and RC2, match the global default to the explicitly supplied grid for both `ultimateBuildOpening` and `diameterLabelling`. See the [workaround](../KNOWN-ISSUES.md#grid-workaround).
 
-**Feret diameters ([KI-006](../KNOWN-ISSUES.md#ki-006)).** In RC2 and current source, `feretDiameterLabelling(image, diameters, "horizontal")` uses the current default grid to find connected components. There is no `grid` argument. The two bright pixels above each get 2 on `SQUARE` and 1 on `HEXAGONAL`. The same holds for `"vertical"` in this example.
+**Feret diameters ([KI-006](../KNOWN-ISSUES.md#ki-006)).** In RC2 and RC3, `feretDiameterLabelling(image, diameters, "horizontal")` uses the current default grid to find connected components. There is no `grid` argument. The two bright pixels above each get 2 on `SQUARE` and 1 on `HEXAGONAL`. The same holds for `"vertical"` in this example.
 
 Width and height include both end pixels. The 8-bit image above is a partition, so its zero-valued cell also gets a width of 64 and a height of 8. On a binary image the background stays zero. The separate function `computeFeretDiameters` measures the whole binary set and uses coordinate differences without adding one.
 
@@ -102,11 +102,13 @@ with TemporaryDirectory() as folder:
     assert pixels[1, :4].tolist() == values
 ```
 
-For Pillow operations, `mamba.Mamba2PIL(image)` returns mode `I`. All 32 bits survive, but Pillow interprets the high bit as a sign. For the last label above, `getpixel((3, 1))` returns −1. Calling `mamba.Mamba2PIL(image).save(path)` uses Pillow's TIFF conventions. Loading the new TIFF or a legacy signed Mamba TIFF into a 32-bit Mamba image recovers the original label bits.
+For Pillow operations, `mamba.Mamba2PIL(image)` returns mode `I`. All 32 bits survive, but Pillow interprets the high bit as a sign. For the last label above, `getpixel((3, 1))` returns −1. Calling `mamba.Mamba2PIL(image).save(path)` uses Pillow's TIFF conventions. The tested Mamba TIFFs preserved all label bits.
+
+**Import warning.** Big-endian unsigned TIFFs may fail to open ([KI-007](../KNOWN-ISSUES.md#ki-007)). For Deflate-compressed big-endian signed 32-bit TIFFs, the decoder may silently reverse pixel bytes ([KI-009](../KNOWN-ISSUES.md#ki-009)). Keep the original and verify values before measurement.
 
 ## Saving labels as PNG
 
-In the published RC2, use TIFF for 32-bit labels. With the unreleased [KI-008 fix](../KNOWN-ISSUES.md#ki-008), a 32-bit Mamba image can be saved as a 16-bit grayscale PNG if every value is in the range 0–65,535. Mamba preserves each number without scaling. Even a map containing only zeros and ones uses 16 bits per pixel.
+In the published RC2, use TIFF for 32-bit labels. With the RC3 [KI-008 fix](../KNOWN-ISSUES.md#ki-008), a 32-bit Mamba image can be saved as a 16-bit grayscale PNG if every value is in the range 0–65,535. Mamba preserves each number without scaling. Even a map containing only zeros and ones uses 16 bits per pixel.
 
 ```python
 from pathlib import Path
@@ -133,11 +135,11 @@ A single value of 65,536 or more raises `ValueError` before Mamba creates or ove
 
 ## Zoom, scrolling and the shell demo on Windows
 
-**Initial scale in interactive dialogs.** With the unreleased [KI-004 fix](../KNOWN-ISSUES.md#ki-004), `dynamicThreshold`, `interactiveSegment` and `superpose` choose a power-of-two scale using both dimensions. With the default bounds of 256 and 512 pixels, a 64 × 256 image opens at 200% (128 × 512 pixels), and a 256 × 8 strip opens at 200% (512 × 16 pixels). The maximum takes priority over the minimum when the bounds conflict, provided both displayed sides remain at least one pixel.
+**Initial scale in interactive dialogs.** With the RC3 [KI-004 fix](../KNOWN-ISSUES.md#ki-004), `dynamicThreshold`, `interactiveSegment` and `superpose` choose a power-of-two scale using both dimensions. With the default bounds of 256 and 512 pixels, a 64 × 256 image opens at 200% (128 × 512 pixels), and a 256 × 8 strip opens at 200% (512 × 16 pixels). The maximum takes priority over the minimum when the bounds conflict, provided both displayed sides remain at least one pixel.
 
 **Interactive windows.** In `dynamicThreshold`, `interactiveSegment` and `superpose`, scroll down or press lowercase `a` to zoom out. Scroll up or press `z` to zoom in. One step from 100% gives 75% or 125%. If either dimension would round down to zero, the window keeps the previous scale. A 256 × 8 strip stops at 32 × 1 pixels (12.5%, shown as 12%). Zooming in once gives 64 × 2 pixels (25%). In `superpose`, Space toggles between two grayscale inputs. Binary overlays keep the same combined view.
 
-**Standard viewer.** Starting with the unreleased [KI-003 fix](../KNOWN-ISSUES.md#ki-003), scrolling down or pressing lowercase `a` in `image.show()` stops at the last scale that keeps both display dimensions at least one pixel. A 256 × 8 strip stops at 32 × 1 pixels (12.5%, shown as 12%). Another zoom-out attempt displays “Cannot zoom out limit reached”. Press `z` or scroll up once to return to 64 × 2 pixels (25%). The context menu offers 100% and 200%.
+**Standard viewer.** Starting with the RC3 [KI-003 fix](../KNOWN-ISSUES.md#ki-003), scrolling down or pressing lowercase `a` in `image.show()` stops at the last scale that keeps both display dimensions at least one pixel. A 256 × 8 strip stops at 32 × 1 pixels (12.5%, shown as 12%). Another zoom-out attempt displays “Cannot zoom out limit reached”. Press `z` or scroll up once to return to 64 × 2 pixels (25%). The context menu offers 100% and 200%.
 
 **Positioning the viewer.** For a 512 × 256 image, `image.show(zoom=4, at=(128, 128))` requests horizontal and vertical scroll fractions of ¼ and ½ respectively. Window size and the available scroll range affect the visible position.
 

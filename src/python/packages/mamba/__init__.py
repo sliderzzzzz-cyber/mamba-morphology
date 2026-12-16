@@ -3,7 +3,7 @@ The mamba package contains all the mathematical morphology operators
 defined in mamba that apply to 2D images.
 """
 
-VERSION = "2.1.0rc2"
+VERSION = "2.1.0rc3"
 
 # importing all the modules
 from .error import *
