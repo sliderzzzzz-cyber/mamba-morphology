@@ -17,6 +17,7 @@ See the [changelog](CHANGELOG.md) for fixes already shipped.
 | [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Under investigation | Unrated | Question |
 | [KI-007](#ki-007) | Big-endian unsigned TIFF import | Under investigation | Unrated | Reported in RC2, reproduced on generated files |
 | [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Open in RC2, [fixed in source](CHANGELOG.md#unreleased) |
+| [KI-009](#ki-009) | Deflate-compressed big-endian int32 TIFF import | External (Pillow) | High | Open in RC2, workaround available |
 
 ## How to read the table
 
@@ -191,6 +192,51 @@ A larger label raises `ValueError` before Mamba opens the file or writes to a
 named stream. The 2D viewer displays the error and suggests TIFF.
 Calling `mamba.Mamba2PIL(image).save("labels.png")` bypasses this check
 and still depends on Pillow's mode `I` encoder.
+
+### KI-009
+
+**Silent byte reversal in signed 32-bit TIFF import.** When reading a
+big-endian (`MM`), single-channel `int32` TIFF with Deflate compression,
+Pillow returned incorrect pixels without an error. Both `imageMb(path, 32)`
+and `image.load(path)` at depth 32 received those values. For example,
+`1` became `16777216` and `0x01020304` became `0x04030201`. This can change
+label identities and invalidate measurements. Checking only zero and −1
+misses the problem because reversing their bytes leaves them unchanged.
+
+The error was visible in Pillow before Mamba converted the pixels. We
+tested the RC2 Windows wheel on x64 with CPython 3.13.18. Reading the
+same TIFF bytes from memory with Pillow 11.1.0, 12.3.0 and 13.0.0 preserved
+only two of eight values. The uncompressed signed MM control and both
+little-endian (`II`) controls preserved all eight in this test. [KI-007](#ki-007)
+covers a separate failure to open unsigned MM files.
+
+**Workaround for one 2D signed image.** Keep the original with its metadata.
+Use the optional tifffile package to read the original directly and write
+a new, uncompressed little-endian copy. Verify the signed values before
+importing the copy. Re-saving an image already misread by Pillow cannot
+recover the original values.
+
+```python
+import numpy as np
+import tifffile
+
+with tifffile.TiffFile("signed-mm.tif") as src:
+    if len(src.pages) != 1 or src.pages[0].samplesperpixel != 1:
+        raise ValueError("Expected one single-channel TIFF page")
+    pixels = src.pages[0].asarray()
+if pixels.ndim != 2 or pixels.dtype.name != "int32":
+    raise ValueError("Expected a 2D int32 image")
+with open("signed-ii.tif", "xb") as out:
+    tifffile.imwrite(out, pixels, byteorder="<", compression=None,
+                     photometric="minisblack", metadata=None)
+check = tifffile.imread("signed-ii.tif")
+if check.dtype.name != "int32" or not np.array_equal(check, pixels):
+    raise ValueError("TIFF conversion changed the image")
+```
+
+This copies pixel values only. Mamba interprets the preserved bits as
+unsigned labels at depth 32. For example, −1 becomes `4294967295`. For
+signed measurements, retain the signed array for numerical analysis.
 
 ## Packaging and documentation
 
