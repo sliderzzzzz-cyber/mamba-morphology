@@ -1,0 +1,147 @@
+name: Distributions
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Full commit SHA on master
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONUTF8: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      sha256: ${{ steps.sdist.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require the requested master commit
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/master
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Build one sdist and check documentation and metadata
+        id: sdist
+        run: |
+          python -m pip install build
+          python -m build --sdist --outdir source
+          python -I .github/scripts/check_sdist_docs.py source/*.tar.gz
+          python -I .github/scripts/distributions.py source
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: input-${{ github.run_attempt }}-source
+          path: source/
+          if-no-files-found: error
+
+  wheel:
+    needs: source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2025, python: '3.12', abi: cp312, platform: win_amd64}
+          - {os: windows-2025, python: '3.13', abi: cp313, platform: win_amd64}
+          - {os: ubuntu-24.04, python: '3.12', abi: cp312, platform: manylinux_2_28_x86_64}
+          - {os: ubuntu-24.04, python: '3.13', abi: cp313, platform: manylinux_2_28_x86_64}
+    env:
+      ABI: ${{ matrix.abi }}
+      PLATFORM: ${{ matrix.platform }}
+      SOURCE_SHA256: ${{ needs.source.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: input-${{ github.run_attempt }}-source
+          path: source
+      - name: Verify the shared sdist before building
+        run: python -I .github/scripts/distributions.py verify
+      - name: Compile C and SWIG with MSVC
+        if: runner.os == 'Windows'
+        run: python -m pip wheel --no-deps --no-cache-dir -v -w final source/*.tar.gz
+      - name: Compile C and SWIG in manylinux and audit the repaired wheel
+        if: runner.os == 'Linux'
+        run: |
+          mkdir final
+          image=quay.io/pypa/manylinux_2_28_x86_64
+          docker pull "$image"
+          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
+          echo "BUILD_IMAGE=$digest" >> "$GITHUB_ENV"
+          docker run --rm -i -e ABI -e PLATFORM -v "$PWD/source:/input:ro" \
+            -v "$PWD/final:/out" "$digest" bash -eu -o pipefail <<'BUILD'
+          py="/opt/python/$ABI-$ABI/bin/python"
+          "$py" -VV
+          gcc --version
+          auditwheel --version
+          "$py" -m pip wheel --no-deps --no-cache-dir -v -w /tmp/raw /input/*.tar.gz
+          auditwheel show /tmp/raw/*.whl
+          auditwheel repair --only-plat --plat "$PLATFORM" -w /out /tmp/raw/*.whl
+          auditwheel show /out/*.whl
+          BUILD
+      - name: Inspect native dependencies and test the final wheel outside the checkout
+        run: python -I .github/scripts/distributions.py test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: input-${{ github.run_attempt }}-${{ matrix.abi }}-${{ matrix.platform }}
+          path: final/
+          if-no-files-found: error
+
+  collect:
+    needs: [source, wheel]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          architecture: x64
+      # Keep artifacts separate so collisions cannot overwrite evidence.
+      # Use "Re-run all jobs" for a new attempt.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: input-${{ github.run_attempt }}-*
+          path: inputs
+          merge-multiple: false
+      - name: Check all five files and generate the report and checksums
+        env:
+          SOURCE_SHA256: ${{ needs.source.outputs.sha256 }}
+        run: |
+          python -I .github/scripts/distributions.py collect
+          cd bundle
+          sha256sum --strict -c SHA256SUMS.txt
+          cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distributions-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: bundle/
+          if-no-files-found: error
