@@ -138,10 +138,12 @@ def installed():
     origin = json.loads(dist.read_text("direct_url.json"))
     require(origin["archive_info"]["hashes"]["sha256"] == sys.argv[2], "Wrong wheel installed")
     suite = runpy.run_path(str(Path(__file__).with_name("test_wheel.py")))
+    # Windows may spell the venv path with an 8.3 alias in sys.prefix.
+    prefix = Path(sys.prefix).resolve()
     for name in ("mamba", "mamba.core", "mamba3D", "mambaDisplay", "mamba._core"):
         path = Path(sys.modules[name].__file__).resolve()
-        require(path.is_relative_to(Path(sys.prefix).resolve()), f"Foreign import: {path}")
-        print(name, path.relative_to(sys.prefix))
+        require(path.is_relative_to(prefix), f"Foreign import: {path}")
+        print(name, path.relative_to(prefix))
     # Includes the repository's RECORD, extension and VERSION checks.
     sys.exit(suite["main"]())
 
