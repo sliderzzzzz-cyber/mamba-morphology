@@ -56,6 +56,19 @@ Local review candidate based on `v2.1.0rc2`. The published RC2 files are unchang
   big-endian signed 32-bit TIFFs, Pillow silently reversed pixel bytes.
   Both TIFF limitations remain open. See the register for conversion steps.
 
+#### Limitations identified during RC3 technical review (not fixes)
+
+- Documented [KI-010 through KI-026](KNOWN-ISSUES.md#findings-documented-after-rc3-review),
+  including labelling capacity and memory risks, slice consistency, file
+  integrity, termination, and measurement discrepancies. The inherited
+  mechanisms are distinguished from external Pillow behavior, the unprotected
+  save path, and the unresolved disk-read symptom. These are open findings,
+  not changes to algorithms or dependency versions.
+- Recorded the upstream closure of Pillow reports for KI-007 and KI-009;
+  the affected installed versions still require the documented precautions.
+- Added matching precautions to both guide supplements, and recorded
+  [development and technical review](README.md#development-and-technical-review).
+
 #### Testing infrastructure added in Mamba Morphology
 
 - Corrected the 3D median test to use the upper median on exact half

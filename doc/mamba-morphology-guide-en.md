@@ -144,3 +144,43 @@ A single value of 65,536 or more raises `ValueError` before Mamba creates or ove
 **Positioning the viewer.** For a 512 × 256 image, `image.show(zoom=4, at=(128, 128))` requests horizontal and vertical scroll fractions of ¼ and ½ respectively. Window size and the available scroll range affect the visible position.
 
 **Mamba Shell.** Run `import mambaShell` and then `mambaShell.Demo1()`. Press Enter at the first prompt. The demo loads the bundled `demo.bmp` into `im1` and pauses again. Type `q` and press Enter to quit. Mamba Image inserted a Windows path into a Python command where backslashes could be read as escape sequences. RC2 escapes the path when constructing the command. A regression test checks that the loader receives the original path and the next pause accepts `q`.
+
+## Limitations for quantitative work (RC3 review)
+
+The [issue register](../KNOWN-ISSUES.md) records limitations, not fixes.
+Before measuring a dense binary mask or highly fragmented partition,
+avoid the affected 2D and 3D labelling paths, including indirect calls
+from measurement operators. Use an independently validated component
+implementation with the same connectivity. The final count is not a
+memory-safety check ([KI-010](../KNOWN-ISSUES.md#ki-010),
+[KI-011](../KNOWN-ISSUES.md#ki-011)). Limit repeated 8-/32-bit 3D
+labelling batches and restart the worker; convert the entire volume,
+not individual slices, and copy pixels without replacing slice objects
+([KI-012](../KNOWN-ISSUES.md#ki-012), [KI-013](../KNOWN-ISSUES.md#ki-013)).
+
+Load label maps and stacks at explicit depth 32 into fresh objects.
+Save every whole stack to a new empty directory; check the original
+extent, numbering, shape, depth, length and values independently before
+replacing earlier data. Repeat a failed series in a new directory.
+Use a new compatible output file and validate it before replacement.
+Beware stale upper bytes, mixed slices, unsupported formats and TIFF
+byte order/compression ([KI-014](../KNOWN-ISSUES.md#ki-014),
+[KI-015](../KNOWN-ISSUES.md#ki-015), [KI-024](../KNOWN-ISSUES.md#ki-024),
+[KI-007](../KNOWN-ISSUES.md#ki-007), [KI-009](../KNOWN-ISSUES.md#ki-009),
+[KI-023](../KNOWN-ISSUES.md#ki-023)). Upstream TIFF fixes do not verify
+a released Pillow build; keep originals and verify converted copies.
+
+Keep label/measurement inputs separate from outputs, and watershed
+relief separate from its input/output marker image. Saturated reliefs
+and upper-range full 32-bit flooding may not finish; monitor isolated
+runs and discard incomplete results. Rescaling is not guaranteed to
+preserve segmentation ([KI-016](../KNOWN-ISSUES.md#ki-016),
+[KI-017](../KNOWN-ISSUES.md#ki-017), [KI-018](../KNOWN-ISSUES.md#ki-018)).
+For shape measurements, verify shift fill, cell distances and real
+multiplication; prefer ordinary morphology for the affected sizes and
+frame edges ([KI-019](../KNOWN-ISSUES.md#ki-019),
+[KI-020](../KNOWN-ISSUES.md#ki-020), [KI-021](../KNOWN-ISSUES.md#ki-021),
+[KI-022](../KNOWN-ISSUES.md#ki-022), [KI-025](../KNOWN-ISSUES.md#ki-025),
+[KI-026](../KNOWN-ISSUES.md#ki-026)). Adjacent markers and plateaux
+require [contract clarification](../KNOWN-ISSUES.md#contracts-and-questions-requiring-clarification),
+not a claim of a fixed or proven defect.

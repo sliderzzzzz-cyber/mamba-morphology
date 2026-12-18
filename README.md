@@ -7,6 +7,37 @@ a Python and C library for mathematical morphology.
 The first milestone is a reproducible build for modern Python that preserves
 the original algorithms and the `import mamba` interface.
 
+**Important limitations for quantitative work.** Dense isolated components can
+cause native memory corruption and incorrect labels in [label](KNOWN-ISSUES.md#ki-010)
+and [label3D](KNOWN-ISSUES.md#ki-011), including measurements that call them
+internally. Avoid these paths on dense masks or highly fragmented partitions;
+checking the final count is not a memory-safety check. See also the
+[3D memory leaks](KNOWN-ISSUES.md#ki-012) and [slice consistency](KNOWN-ISSUES.md#ki-013),
+[mixed stacks](KNOWN-ISSUES.md#ki-014), [stale pixel bytes](KNOWN-ISSUES.md#ki-015),
+[TIFF import failures](KNOWN-ISSUES.md#ki-007) and [silent TIFF corruption](KNOWN-ISSUES.md#ki-009), [file loss on save](KNOWN-ISSUES.md#ki-024)
+and [non-terminating segmentation](KNOWN-ISSUES.md#ki-016).
+Keep original data, use fresh outputs, and independently validate values
+and measurements. See the [complete issue register](KNOWN-ISSUES.md).
+
+## Development and technical review
+
+Eduard Levin leads Mamba Morphology. He sets the scientific goals and
+requirements, tests the software, and decides which changes to accept
+and when to publish a release.
+
+Under his direction, OpenAI's Astra 6.2, Astra 6.3 and Sol 6.2 models
+write the code changes for this fork through ChatGPT and Codex.
+The original Mamba Image code remains the work of its
+[original contributors](LICENSE).
+
+Independent technical reviewers across releases include Kimi K3.1 Pro (MoonshotAI), GLM 5.4 (Z.ai), Qwen4 Max (Qwen), MiniMax M4 (MiniMax) and DeepSeek V4.1 Flash (DeepSeek).
+
+For 2.1.0rc3, Kimi reviewed segmentation, MiniMax checked morphology
+against an independent geometric reference, Qwen examined data integrity and file
+handling, and DeepSeek tested the C core and memory handling. GLM reviewed RC2,
+not RC3. Findings are checked against the source code and reproducible tests before
+acceptance.
+
 ## Documentation
 
 - [Installation and Miniconda checks](INSTALL.md)
