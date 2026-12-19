@@ -17,7 +17,10 @@ checking the final count is not a memory-safety check. See also the
 [TIFF import failures](KNOWN-ISSUES.md#ki-007) and [silent TIFF corruption](KNOWN-ISSUES.md#ki-009), [file loss on save](KNOWN-ISSUES.md#ki-024)
 and [non-terminating segmentation](KNOWN-ISSUES.md#ki-016).
 On SQUARE, [count holes independently](KNOWN-ISSUES.md#ki-027) when
-foreground pixels touch diagonally.
+foreground pixels touch diagonally. Check [cell distances](KNOWN-ISSUES.md#ki-020)
+even for 8-bit partitions. Near the frame edge, both ordinary and
+accelerated dodecagonal operators can lose pixels. See the
+[padding and cropping procedure](KNOWN-ISSUES.md#ki-025).
 Keep original data, use fresh outputs, and independently validate values
 and measurements. See the [complete issue register](KNOWN-ISSUES.md).
 

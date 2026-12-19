@@ -73,6 +73,16 @@ Local review candidate based on `v2.1.0rc2`. The published RC2 files are unchang
 - Added matching precautions to both guide supplements, and recorded
   [development and technical review](README.md#development-and-technical-review).
 
+#### Follow-up documentation and tests
+
+- Clarified [background and label effects on distances](KNOWN-ISSUES.md#ki-020)
+  and [dodecagonal morphology at the frame edge](KNOWN-ISSUES.md#ki-025)
+  with references to the original methods.
+- Added [watershed checks](KNOWN-ISSUES.md#touching-markers-and-plateau-symmetry)
+  for marker connectivity, reflection, transposition and valued idempotence.
+- Recorded [KI-028](KNOWN-ISSUES.md#ki-028) for inherited DOS and mixed
+  line endings. Normalization is scheduled after 2.1.0.
+
 #### Testing infrastructure added in Mamba Morphology
 
 - Corrected the 3D median test to use the upper median on exact half

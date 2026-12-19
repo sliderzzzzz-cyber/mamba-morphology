@@ -19,7 +19,7 @@ Keep the original and verify the pixel values independently before measurement.
 
 The table compares [RC2](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0rc2)
 with the unpublished [RC3 candidate](CHANGELOG.md#210rc3). KI-010 through
-KI-027 are open findings documented during and after the RC3 review. Fixed entries
+KI-028 are open findings documented during and after the RC3 review. Fixed entries
 describe changes in the candidate source. See the build report for checks
 on a specific distribution.
 
@@ -44,14 +44,15 @@ on a specific distribution.
 | [KI-017](#ki-017) | watershedSegment (32-bit full flooding) | Inherited | High | RC3 confirmed; open |
 | [KI-018](#ki-018) | label / areaLabelling (aliased buffers) | Inherited | High | RC3 confirmed; open |
 | [KI-019](#ki-019) | shift (32-bit row fill) | Inherited | High | RC3 confirmed; open |
-| [KI-020](#ki-020) | cellsComputeDistance (32-bit cells) | Inherited | High | RC3 confirmed; open |
+| [KI-020](#ki-020) | cellsComputeDistance (8/32-bit background and large IDs) | Inherited | High | RC3 confirmed; open |
 | [KI-021](#ki-021) | largeDodecagonalDilate/Erode (size 2) | Inherited | High | RC3 confirmed; open |
 | [KI-022](#ki-022) | mulRealConst | Inherited | Medium | RC3 confirmed; open |
 | [KI-023](#ki-023) | Deflate 32-bit TIFF disk read | Under investigation | High | RC3 environment-specific symptom; open |
 | [KI-024](#ki-024) | imageMb.save (unsupported JPEG/BMP) | External + unprotected inherited save path | High | RC3 confirmed; open |
-| [KI-025](#ki-025) | largeDodecagonalDilate/Erode (frame edge) | Inherited | Medium | RC3 discrepancy confirmed; open |
+| [KI-025](#ki-025) | Ordinary and accelerated dodecagons (frame edge) | Inherited | Medium | RC3 discrepancy confirmed; open |
 | [KI-026](#ki-026) | largeLinearDilate3D/Erode3D (FCC edge) | Inherited | Medium | RC3 discrepancy confirmed; open |
 | [KI-027](#ki-027) | `computeConnectivityNumber` (SQUARE) | Inherited | High | RC3 confirmed, open |
+| [KI-028](#ki-028) | DOS and mixed line endings in tracked files | Inherited | Low | Confirmed in source, open |
 
 ## How to read the table
 
@@ -102,6 +103,12 @@ uses default connectivity. RC1 and RC2 retain both steps.
 grid for boundary detection and component labelling on 1-, 8- and 32-bit
 images. Omitting `grid` uses the current default. The published RC2 files
 are unchanged.
+
+In Serge Beucher's [Labelling Operators](https://www.researchgate.net/publication/281185482_Labelling_Operators_Programming_tricks_with_MAMBA)
+(pp. 3–7), directional intersections are counted per component. The
+direction and the component grouping must use consistent connectivity.
+An integer intersection count does not include the metric scale factor
+used by `computeDiameter`.
 
 ### Grid workaround
 
@@ -474,6 +481,14 @@ not the cause. Infinite execution was not deliberately repeated.
 discard incomplete results. Rescaling may change the segmentation and
 is not a verified equivalent workaround.
 
+Serge Beucher's [Maxima and Minima](https://people.cmm.minesparis.psl.eu/users/beucher/publi/maxima-minima.pdf#page=2)
+(pp. 2–3) explains the reconstruction from a relief raised by one.
+At 255 the raised 8-bit value is unchanged. For the enhanced waterfalls,
+standard and P algorithms, compare successive reconstructions as well
+as testing for empty lines. The two tests answer different questions
+([Unification of segmentation algorithms](https://people.cmm.minesparis.psl.eu/users/beucher/publi/Unified_Segmentation.pdf#page=2),
+pp. 2–4).
+
 ### KI-017
 
 **Full 32-bit watershed near the upper range.** High severity; inherited;
@@ -489,6 +504,11 @@ maximum. Incomplete segmentation or nontermination can result.
 **Precaution:** avoid full flooding in that band; no verified equivalent
 workaround. The related 3D and basin paths require separate checks.
 
+Nicolas and Serge Beucher describe an earlier implementation using
+slices in [Hierarchical Queues](https://people.cmm.minesparis.psl.eu/users/beucher/publi/HQ_algo_desc.pdf#page=19)
+(pp. 19–20). Its range handling cannot establish the safety of the
+current C implementation.
+
 ### KI-018
 
 **Aliased input and output buffers.** High severity; inherited; high
@@ -496,8 +516,8 @@ confidence (label and areaLabelling reproduced); open. `label` and
 `areaLabelling` may overwrite input needed later when the same 32-bit
 image is passed as input and output. A single particle disappeared in
 label; areas of three stripes changed from 80, 80, 96 to 256, 256, 256.
-The original manual generally permits in-place processing, so an
-operation that cannot support aliasing should reject it before mutation.
+The [original manual](doc/mamba-um/mamba-um.tex) (§7.1) generally permits
+in-place processing, so an operation that cannot support aliasing should reject it before mutation.
 An alias-safe result cannot be assumed. The inherited implementation
 clears or modifies destination storage before finishing input use.
 **Workaround:** pass distinct input and output images. For watershed,
@@ -516,15 +536,31 @@ set the exposed region by a mask; verify all filled pixels.
 
 ### KI-020
 
-**Distance in 32-bit partition cells.** High severity; inherited; high
-confidence (reproduced); open. `cellsComputeDistance` should compute
-the same distance for geometrically identical cells regardless of
-nonzero label identity. `partitions.py` selects eroded interiors with
-threshold 1..255. Changing a 5 by 5 cell ID from 255 to 256 changed the
-central distance from 3 to 1 on both grids. This biases size statistics.
-**Precaution:** compute distances with separate cell masks and the same
-connectivity, preserving background semantics; verify against a
-geometric reference. Do not truncate IDs to one byte.
+**Distances in partition cells.** High severity. Inherited, reproduced
+on both grids with `edge=EMPTY` and open. Two independent problems
+affect `cellsComputeDistance` in `partitions.py`.
+
+- **Background (8 and 32 bits).** Even a completely zero image gives
+  distance 1 everywhere. The last step adds 1 to every pixel.
+- **Cell identity (32 bits).** The threshold 1 through 255 discards
+  eroded interiors with higher IDs. In a 5 × 5 cell, changing the ID
+  from 255 to 256 or 65536 changes the center distance from 3 to 1.
+  The boundary stays at 1. Expanding the threshold alone leaves the
+  background error intact.
+
+Serge Beucher's [Basic Morphological Operators Applied On Partitions](https://people.cmm.minesparis.psl.eu/users/beucher/publi/Partitions.pdf#page=7)
+(§3.4, pp. 7–8) adds the indicator of the original nonzero cells to
+the distance computed from their eroded interiors. The [listing on p. 20](https://people.cmm.minesparis.psl.eu/users/beucher/publi/Partitions.pdf#page=20)
+already contains both implementation choices above. The distinction
+matters when averaging distances across a field containing background.
+
+**Workaround.** Start with a zeroed 32-bit result. For each connected
+nonzero cell, compute `computeDistance` on its binary mask using the same
+grid and edge rule. Copy distances only inside that cell. Keep disconnected
+cells separate even when they share an ID (§2.1). Never truncate IDs to
+one byte. Observe [KI-010](#ki-010) if extracting cells by labelling.
+The treatment of zero here is specific to distance. See [KI-006](#ki-006)
+for Feret measurements.
 
 ### KI-021
 
@@ -535,8 +571,15 @@ open. In `erodilLarge.py`, `largeDodecagonalDilate` and
 operators. Instead the point footprint (or removed footprint for
 erosion) has 9 rather than 13 pixels; the measured axis ratio was
 1.1055 rather than 1, biased along x. This distorts shape measurements.
-**Workaround:** use ordinary `dodecagonalDilate` and
-`dodecagonalErode`; their size-2 reference footprint was checked.
+Serge Beucher's [description of erosions and dilations](https://www.cmm.minesparis.psl.eu/~beucher/publi/Algorithmic%20description%20of%20erosions%20and%20dilations%20in%20Mamba.pdf#page=6)
+(pp. 6–8, Table 2) gives an ordinary hexagon of size 0 and a conjugate
+hexagon of size 1 here. The ordinary hexagon is too small to fill the
+sparse conjugate footprint (see [KI-025](#ki-025), Fig. 12 of the cited
+paper). Two size-1 passes do not define the size-2 reference.
+
+**Workaround.** For size 2 use ordinary `dodecagonalDilate` or
+`dodecagonalErode` on a sufficiently extended field. See [KI-025](#ki-025)
+before measuring objects near a boundary.
 
 ### KI-022
 
@@ -550,6 +593,12 @@ can change the hierarchy map without changing its number of levels.
 **Precaution:** compare with a decimal reference and test sensitivity of
 the partition to the factor. No verified general exact workaround in
 the operator.
+
+Serge Beucher's [unification paper](https://people.cmm.minesparis.psl.eu/users/beucher/publi/Unified_Segmentation.pdf#page=4)
+(pp. 4, 9 and 12) compares a scaled contour height with a hierarchy level.
+The appendix truncates to two decimal places. A factor of 2.55 already
+has two places. Losing a hundredth before the comparison can move the
+selected boundaries even when the level count agrees.
 
 ### KI-023
 
@@ -586,21 +635,40 @@ The PNG guard in KI-008 is not a general save guarantee.
 
 ### KI-025
 
-**Accelerated dodecagonal morphology at the frame edge.** Medium severity;
-inherited; high confidence in the observed discrepancy; open.
-`largeDodecagonalDilate` and `largeDodecagonalErode` in `erodilLarge.py`
-are expected to agree with the ordinary operators if both implement
-the same finite-frame edge convention. At size 3 a corner seed yielded
-9 versus 10 pixels with ordinary versus accelerated dilation (extra
-pixel at (0, 3)). Review reported edge differences for sizes 3 through
-18; the sparse conjugate-hexagon helper evaluates endpoints where the
-ordinary operator applies the edge rule at each intermediate step. The precise intended
-boundary convention needs agreement before changing algorithms; the
-difference can bias boundary-object measurements.
+**Dodecagonal dilation and erosion at the frame edge.** Medium severity.
+Inherited discrepancy, reproduced in RC3 and open. Both ordinary and
+accelerated operators can differ from an operation on an extended image
+cropped only once. Clipping intermediate results can remove points that
+would re-enter the field. Serge Beucher discusses this in *Fast implementation
+of large erosions and dilations in Mamba*, pp. 11–12, Figs. 12–13
+([bibliography, item 2](https://people.cmm.minesparis.psl.eu/users/beucher/publi/Mamba_Exercises_v2.pdf#page=37)).
 
-**Precaution:** use ordinary dodecagonal operators for edge-sensitive
-work and validate against the chosen boundary convention. The size-3
-discrepancy was reproduced; this is not a universal equivalence claim.
+For a single foreground pixel in a 64 × 64 binary image, these counts
+use dilation with `EMPTY`. The dual test with a single zero and `FILLED`
+erosion gave the same counts of removed pixels.
+
+| Seed and size | Ordinary | Accelerated | Ordinary on extended field, then cropped |
+| --- | ---: | ---: | ---: |
+| (30, 30), size 2 | 13 | 9 | 13 |
+| (0, 0), size 2 | 4 | 4 | 5 |
+| (0, 0), size 3 | 9 | 10 | 10 |
+
+At size 2 the two four-pixel masks differ. At size 3 the ordinary
+operation loses (0, 3). Across 12 seed locations and sizes 3–18, the
+ordinary mask differed from the cropped reference in 32 of 192 cases
+per operation. The accelerated mask agreed in all 192. This tests one
+boundary convention on these inputs. It does not validate every size
+or the intrinsic shape of the element (see [KI-021](#ki-021)).
+
+**Workaround.** Flag objects near the edge. For a constant exterior,
+extend the input before the first operation, preserve row parity on
+the hexagonal grid, and crop once at the end. Use the ordinary operator
+at size 2. In the example, use a 192 × 192 field, offset (64, 64),
+and fill the exterior with zero for dilation or one for erosion.
+Increase the margin and compare full cropped masks until stable.
+If the exterior is unknown, report the assumption or exclude affected
+objects from quantitative comparisons. This 2D check does not establish
+the FCC boundary rule in [KI-026](#ki-026).
 
 ### KI-026
 
@@ -644,22 +712,71 @@ result of 2,097 for `noise` on SQUARE. An independent count with 8-connected
 foreground and 4-connected background gives 2,549 components and 2,381
 holes, hence an Euler characteristic of 168.
 
+See Serge Beucher's [Measures in Mamba](https://people.cmm.minesparis.psl.eu/users/beucher/publi/Measures%20in%20Mamba.pdf#page=4)
+(p. 4) and [exercise solution](https://people.cmm.minesparis.psl.eu/users/beucher/publi/Mamba_Exercises_v2.pdf#page=43)
+(pp. 43–44). The text specifies 8-connected foreground. Agreement with
+the printed value alone does not test that convention.
+
+### KI-028
+
+**DOS and mixed line endings.** Low severity. Inherited, confirmed in
+source and open. [Mamba Image issue 3](https://github.com/nicolasBeucher/mamba-image/issues/3)
+reports DOS line endings. Both the 2.0.2 Git tree and commit
+[`24cd459`](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/24cd4591f02a175e5de4745f246fe4ad43cc2b7c)
+contain the same 104 CRLF files (100 Python, two C, one C++ and one BAT).
+Two more mix LF and CRLF, `src/python/packages/mamba/arithmetic.py`
+and `test/tools/__init__.py`. Automatic conversions can obscure a small
+change in a whole-file diff or interfere with patch application.
+
+**Precaution.** Check the index column (`i/`) of `git ls-files --eol`
+separately from checkout settings. Preserve existing line endings for
+2.1.0. The first commit after release will isolate text normalization
+and repository attributes, retain CRLF for Windows batch checkouts,
+and leave binary files untouched.
+
 ## Contracts and questions requiring clarification
 
 These are not accepted fixes or proven defects beyond the specific
 observations recorded above.
 
-- **Adjacent markers:** ready-made neighboring watershed IDs may lose
-  one basin (the second marker became 0xFF000002 in review examples).
-  Decide marker priority and whether touching markers are admissible.
-  Separate initial markers when possible. A binary marker-controlled
-  watershed may already treat touching pixels as one component.
-- **Plateaux and symmetry:** on SQUARE, transposition left gradients
-  and minima unchanged but changed 84 watershed-line pixels; areas
-  changed from 32, 184, 44 to 32, 196, 37, and the directional difference
-  reached 7.31 degrees in one case. Plateaux permit ties; specify
-  traversal/tie conventions before claiming an invariance defect.
-  Compare maps after inverse transformation, not just domain count.
+### Touching markers and plateau symmetry
+
+Nicolas and Serge Beucher, [Hierarchical Queues](https://people.cmm.minesparis.psl.eu/users/beucher/publi/HQ_algo_desc.pdf#page=5)
+(§3.2.1, p. 5), require distinct initial markers to be separated for
+watersheds **with lines**. Check neighbors on the selected grid, including
+diagonals on SQUARE. Pixels of the same marker can touch. Decide whether
+the API should warn or reject conflicting seeds before changing it.
+
+On a 64 × 2 relief with column 1 at 255 and zeros elsewhere, place IDs
+1 and 2 at (0, 0) and (1, 0). In RC3, `watershedSegment` marked the
+second seed as a line (`0xFF000002`). Only basin 1 survived. With the
+same input, `basinSegment` retained both IDs. This was observed on both
+grids at depths 8 and 32. Moving seed 2 to (2, 0) preserved both basins
+with a separating line. For `markerControlledWatershed`, adjacent binary
+pixels already form one component before flooding.
+
+**Plateaux.** Neighbor order can resolve equal priorities differently
+([pp. 6 and 9](https://people.cmm.minesparis.psl.eu/users/beucher/publi/HQ_algo_desc.pdf#page=6)).
+Compare aligned line masks and areas after reversing the transformation.
+For a 64 × 2 SQUARE relief with ones in columns 30 and 31, the line
+moved from column 31 to 30 after reflection and alignment. Heights 1
+and 2 gave column 31 both ways.
+
+On three synthetic ellipses, transposition preserved the SQUARE gradient,
+minima and four basins including the background. The object areas changed
+from 32, 184, 44 to 32, 196, 37 pixels. The review reported an orientation
+difference of up to 7.31°. All 84 changed line pixels had equal minimum
+flood heights from multiple seeds in an independent minimax path check
+(16 at height 120 and 68 at 200). This locates the ambiguity but does
+not select a unique line or guarantee unbiased orientation measurements.
+
+From a checkout with the wheel installed, run
+`python -I test/testmamba/testWatershedGeometry.py` for controls and
+repeat with `--diagnose` for observations. The tests allow different
+tie choices and do not require loss of an adjacent seed.
+
+### Other contracts
+
 - **Depth conversion:** 32-to-8 scaling is documented; 1, 2, 3, 300,
   1000 became 0, 0, 0, 76, 255 in one test. Request depth 32 explicitly
   for label maps and stacks. Whether a maximum of 319 should always
@@ -667,7 +784,10 @@ observations recorded above.
 - **Packed markers:** lower 24 bits hold IDs and the high byte is
   state. Do not reuse a packed watershed result as fresh markers.
   Clarify invalid IDs and intermediate states of partial flooding;
-  repeated execution is not promised to be idempotent.
+  repeated execution is not promised to be idempotent. The
+  [idempotence statement on p. 9](https://people.cmm.minesparis.psl.eu/users/beucher/publi/HQ_algo_desc.pdf#page=9)
+  concerns applying `valuedWatershed` twice to a weighted line image.
+  The plateau test checks this on a nonsaturated example.
 - **Other boundaries:** the documented constructor alignment (width
   multiple of 64, even height) requires measuring the original extent;
   odd-height images are not ordinary constructor inputs. Validate

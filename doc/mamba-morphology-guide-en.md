@@ -176,14 +176,28 @@ and upper-range full 32-bit flooding may not finish; monitor isolated
 runs and discard incomplete results. Rescaling is not guaranteed to
 preserve segmentation ([KI-016](../KNOWN-ISSUES.md#ki-016),
 [KI-017](../KNOWN-ISSUES.md#ki-017), [KI-018](../KNOWN-ISSUES.md#ki-018)).
-For shape measurements, verify shift fill, cell distances and real
-multiplication; prefer ordinary morphology for the affected sizes and
-frame edges ([KI-019](../KNOWN-ISSUES.md#ki-019),
-[KI-020](../KNOWN-ISSUES.md#ki-020), [KI-021](../KNOWN-ISSUES.md#ki-021),
-[KI-022](../KNOWN-ISSUES.md#ki-022), [KI-025](../KNOWN-ISSUES.md#ki-025),
-[KI-026](../KNOWN-ISSUES.md#ki-026)). Adjacent markers and plateaux
-require [contract clarification](../KNOWN-ISSUES.md#contracts-and-questions-requiring-clarification),
-not a claim of a fixed or proven defect.
+Check [shift fill](../KNOWN-ISSUES.md#ki-019) and
+[real multiplication](../KNOWN-ISSUES.md#ki-022) before measuring shapes.
+
+**Cell distances.** [KI-020](../KNOWN-ISSUES.md#ki-020) affects the zero
+background even in 8-bit partitions. Large 32-bit IDs can also lose
+interior distances. Compute `computeDistance` separately on each nonzero
+cell mask using the same grid and edge rule. Copy only cell pixels into
+a zeroed result.
+
+**Dodecagons.** At size 2 use the ordinary operator
+([KI-021](../KNOWN-ISSUES.md#ki-021)). At the frame edge even the ordinary
+operator can lose pixels. Extend the field with the chosen exterior,
+preserve row parity, then crop once and compare full masks with a wider
+margin ([KI-025](../KNOWN-ISSUES.md#ki-025)). Flag objects whose exterior
+is unknown. [FCC boundaries in 3D](../KNOWN-ISSUES.md#ki-026) need a
+separate check.
+
+**Watershed lines.** Separate distinct marker IDs on the chosen grid.
+Touching binary seeds can merge before flooding. On plateaux, compare
+aligned line masks, areas and orientations after reflection or
+transposition on SQUARE. Equal basin counts can hide changes in area.
+See [marker and symmetry checks](../KNOWN-ISSUES.md#touching-markers-and-plateau-symmetry).
 
 On SQUARE, do not subtract `computeConnectivityNumber` from
 `computeComponentsNumber` to count holes. The two functions can treat
