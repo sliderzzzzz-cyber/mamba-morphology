@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 
-### 2.1.0rc3
-
-Local review candidate based on `v2.1.0rc2`. The published RC2 files are unchanged.
+First stable version of Mamba Morphology. Changes below were first tested in
+the internal 2.1.0rc3 candidate based on `v2.1.0rc2`; RC3 was not published.
+The RC1 and RC2 release files are unchanged. The numbered version identifies
+the source; distribution verification and publication are separate steps.
 
 #### Fixes for issues inherited from Mamba Image
 
@@ -91,12 +92,18 @@ Local review candidate based on `v2.1.0rc2`. The published RC2 files are unchang
 - Added six core and two experimental GitHub Actions jobs for Windows and
   Linux. Each builds a wheel from the source distribution and runs the
   full suite against the installed package. See the [test matrix](doc/compatibility.md).
+- Added a separate, manually dispatched Distributions workflow that builds
+  one source archive and four wheels (CPython 3.12/3.13 on Windows x64 and
+  manylinux_2_28 x86-64), verifies installed-wheel tests and records
+  checksums and provenance. RC3 was used for the trial; 2.1.0 requires its
+  own run on the exact release commit. Neither workflow publishes packages.
 
 #### Documentation corrections for issues introduced in Mamba Morphology
 
 - The RC2 changelog overstated the scope of the grid fixes. The list below
   now names each corrected operation. [KI-001](KNOWN-ISSUES.md#ki-001)
-  and [KI-002](KNOWN-ISSUES.md#ki-002) affect RC2 and are fixed in RC3.
+  and [KI-002](KNOWN-ISSUES.md#ki-002) affect RC2 and are fixed in 2.1.0
+  (first tested in RC3).
 - The RC2 guide and changelog described Space as switching every pair of
   inputs in `superpose`. Only two grayscale inputs switch visibly.
   The key binding bug came from Mamba Image. The fork introduced the
