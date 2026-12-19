@@ -184,3 +184,9 @@ frame edges ([KI-019](../KNOWN-ISSUES.md#ki-019),
 [KI-026](../KNOWN-ISSUES.md#ki-026)). Adjacent markers and plateaux
 require [contract clarification](../KNOWN-ISSUES.md#contracts-and-questions-requiring-clarification),
 not a claim of a fixed or proven defect.
+
+On SQUARE, do not subtract `computeConnectivityNumber` from
+`computeComponentsNumber` to count holes. The two functions can treat
+diagonal contacts differently. For 8-connected objects, count 4-connected
+background regions that do not touch the frame
+([KI-027](../KNOWN-ISSUES.md#ki-027)).

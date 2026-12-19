@@ -64,6 +64,10 @@ Local review candidate based on `v2.1.0rc2`. The published RC2 files are unchang
   mechanisms are distinguished from external Pillow behavior, the unprotected
   save path, and the unresolved disk-read symptom. These are open findings,
   not changes to algorithms or dependency versions.
+- A subsequent check of the Mamba exercises identified
+  [KI-027](KNOWN-ISSUES.md#ki-027). On SQUARE, diagonal contacts can
+  make the Euler characteristic inconsistent with the component count.
+  The measurement algorithm is unchanged.
 - Recorded the upstream closure of Pillow reports for KI-007 and KI-009;
   the affected installed versions still require the documented precautions.
 - Added matching precautions to both guide supplements, and recorded

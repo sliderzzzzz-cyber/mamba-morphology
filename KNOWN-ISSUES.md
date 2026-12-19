@@ -19,7 +19,7 @@ Keep the original and verify the pixel values independently before measurement.
 
 The table compares [RC2](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0rc2)
 with the unpublished [RC3 candidate](CHANGELOG.md#210rc3). KI-010 through
-KI-026 are open findings documented after RC3 review, not changes or fixes. Fixed entries
+KI-027 are open findings documented during and after the RC3 review. Fixed entries
 describe changes in the candidate source. See the build report for checks
 on a specific distribution.
 
@@ -51,6 +51,7 @@ on a specific distribution.
 | [KI-024](#ki-024) | imageMb.save (unsupported JPEG/BMP) | External + unprotected inherited save path | High | RC3 confirmed; open |
 | [KI-025](#ki-025) | largeDodecagonalDilate/Erode (frame edge) | Inherited | Medium | RC3 discrepancy confirmed; open |
 | [KI-026](#ki-026) | largeLinearDilate3D/Erode3D (FCC edge) | Inherited | Medium | RC3 discrepancy confirmed; open |
+| [KI-027](#ki-027) | `computeConnectivityNumber` (SQUARE) | Inherited | High | RC3 confirmed, open |
 
 ## How to read the table
 
@@ -615,6 +616,33 @@ convention. This may change volumes and shapes at the boundary.
 **Precaution:** use ordinary stepwise operators for boundary objects,
 validate both directions and specify the edge rule; do not generalize
 the result to all directions, grids or sizes.
+
+### KI-027
+
+**Euler characteristic on SQUARE.** High severity. Inherited and open.
+`computeComponentsNumber` counts diagonally touching foreground pixels
+as connected (8 neighbors). On the tested masks, `computeConnectivityNumber`
+returned the Euler characteristic for 4-connected foreground and
+8-connected background. Combining the two results can silently give
+an incorrect hole count.
+
+For example, set only pixels (3, 3) and (4, 4) in a 64 × 8 binary image
+to 1. With `grid=mamba.SQUARE`, RC3 reports one component and an Euler
+characteristic of 2. The difference gives −1 holes. With 8-connected
+foreground and 4-connected background, the image has one component,
+no holes and an Euler characteristic of 1.
+
+**Workaround.** Count enclosed 4-connected background regions independently.
+Exclude every region that touches the frame. For the Euler characteristic,
+subtract that hole count from the number of 8-connected foreground
+components. Check [KI-010](#ki-010) before using any labelling path.
+
+**Evidence.** The [RC3 source tested after review](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/0115a8fa2f67335749715b52b0d6b6670a6e33e2/src/python/packages/mamba/measure.py#L118-L156)
+matches [Mamba Image 2.0.2](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/measure.py#L118-L156).
+In chapter 3, exercise 1 of *Mamba Exercises*, RC3 reproduces the printed
+result of 2,097 for `noise` on SQUARE. An independent count with 8-connected
+foreground and 4-connected background gives 2,549 components and 2,381
+holes, hence an Euler characteristic of 168.
 
 ## Contracts and questions requiring clarification
 

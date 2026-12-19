@@ -195,3 +195,9 @@ with TemporaryDirectory() as folder:
 [KI-026](../KNOWN-ISSUES.md#ki-026)). Соседние маркеры и плато требуют
 [уточнения контракта](../KNOWN-ISSUES.md#contracts-and-questions-requiring-clarification),
 а не утверждения об исправленном или доказанном дефекте.
+
+На сетке SQUARE нельзя определять число отверстий, вычитая результат
+`computeConnectivityNumber` из результата `computeComponentsNumber`.
+Эти функции могут по-разному учитывать диагональные контакты.
+Для 8-связных объектов отдельно подсчитайте 4-связные области фона,
+которые не касаются границы кадра ([KI-027](../KNOWN-ISSUES.md#ki-027)).

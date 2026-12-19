@@ -16,6 +16,8 @@ checking the final count is not a memory-safety check. See also the
 [mixed stacks](KNOWN-ISSUES.md#ki-014), [stale pixel bytes](KNOWN-ISSUES.md#ki-015),
 [TIFF import failures](KNOWN-ISSUES.md#ki-007) and [silent TIFF corruption](KNOWN-ISSUES.md#ki-009), [file loss on save](KNOWN-ISSUES.md#ki-024)
 and [non-terminating segmentation](KNOWN-ISSUES.md#ki-016).
+On SQUARE, [count holes independently](KNOWN-ISSUES.md#ki-027) when
+foreground pixels touch diagonally.
 Keep original data, use fresh outputs, and independently validate values
 and measurements. See the [complete issue register](KNOWN-ISSUES.md).
 
@@ -60,6 +62,23 @@ In RC1 and RC2, before comparing measurements across grids, check the
 [grid workaround](KNOWN-ISSUES.md#grid-workaround) for `ultimateBuildOpening`
 and `diameterLabelling`.
 
+## Migrating from Mamba Image 2.0.2
+
+Keep `import mamba` in your scripts. Use a fresh environment to avoid
+conflicts with older installations. Choose the
+`mamba-morphology` wheel that matches your CPython version and platform.
+Run `python -m pip install <wheel-file>` with the actual wheel filename.
+This uses the selected Python interpreter and skips the old Windows
+installer's detection step. Python 3.6 is unsupported.
+
+Each tested wheel includes the SWIG wrapper and native core. The source
+build compiles the core directly into the Python extension. See [Miniconda setup](INSTALL.md#miniconda) and
+[building from source](INSTALL.md#building-from-source).
+
+Original Mamba Image reports cover [Python versions](https://github.com/nicolasBeucher/mamba-image/issues/1),
+[Anaconda detection](https://github.com/nicolasBeucher/mamba-image/issues/2)
+and [source builds](https://github.com/nicolasBeucher/mamba-image/issues/4).
+
 ## Installing the 2.1.0rc3 review build on Windows
 
 RC3 is an unpublished candidate. Use the local wheel for standard CPython
@@ -77,9 +96,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -I -c "import mamba; print(mamba.VERSION)"
 ```
 
-The last command should print `2.1.0rc3`. The distribution is called
-`mamba-morphology`; existing scripts can continue to use `import mamba`.
-A fresh environment avoids a package-name collision with older Mamba installations.
+The last command should print `2.1.0rc3`.
 The wheel includes the 2D and 3D packages, the display package and Mamba Shell.
 The realtime add-on has its own build.
 
