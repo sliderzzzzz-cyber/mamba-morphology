@@ -1,11 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- [KI-028](KNOWN-ISSUES.md#ki-028) — [f609c9b](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/f609c9bc686f890a9dce6c1fccaec3c481b8375f) normalized 104 CRLF and two mixed-ending text files and added Git attributes. Binary assets and the published 2.1.0 files are unchanged.
+
+### Newly documented issues
+
+These reports describe existing behavior. The algorithms, example scripts and source docstrings are unchanged.
+
+- Distances and skeletons — [KI-029](KNOWN-ISSUES.md#ki-029), [KI-030](KNOWN-ISSUES.md#ki-030), [KI-031](KNOWN-ISSUES.md#ki-031), [KI-052](KNOWN-ISSUES.md#ki-052).
+- Segmentation descriptions — [KI-032](KNOWN-ISSUES.md#ki-032), [KI-033](KNOWN-ISSUES.md#ki-033).
+- Directional and particle examples — [KI-034](KNOWN-ISSUES.md#ki-034), [KI-035](KNOWN-ISSUES.md#ki-035), [KI-036](KNOWN-ISSUES.md#ki-036), [KI-037](KNOWN-ISSUES.md#ki-037).
+- Flood search and visualization — [KI-038](KNOWN-ISSUES.md#ki-038), [KI-039](KNOWN-ISSUES.md#ki-039), [KI-040](KNOWN-ISSUES.md#ki-040), [KI-041](KNOWN-ISSUES.md#ki-041), [KI-042](KNOWN-ISSUES.md#ki-042), [KI-043](KNOWN-ISSUES.md#ki-043), [KI-044](KNOWN-ISSUES.md#ki-044).
+- Historical Road listings — [KI-045](KNOWN-ISSUES.md#ki-045), [KI-046](KNOWN-ISSUES.md#ki-046), [KI-047](KNOWN-ISSUES.md#ki-047), [KI-048](KNOWN-ISSUES.md#ki-048).
+- Traffic example — [KI-049](KNOWN-ISSUES.md#ki-049), [KI-050](KNOWN-ISSUES.md#ki-050), [KI-051](KNOWN-ISSUES.md#ki-051).
+
+The guides now distinguish measured values from encoded sizes and iteration counts. The register adds evidence on connectivity, saturation, upper-band arithmetic, cell IDs, decimal gains and boundary handling. The release history and installation notes now identify the published candidates and wheels.
+
+### Changes affecting numerical results
+
+None. For future numerical changes, record the affected functions and conditions, the previous and new behavior, and whether existing results need recomputation.
+
 ## 2.1.0
 
-First stable version of Mamba Morphology. Changes below were first tested in
-the internal 2.1.0rc3 candidate based on `v2.1.0rc2`; RC3 was not published.
-The RC1 and RC2 release files are unchanged. The numbered version identifies
-the source; distribution verification and publication are separate steps.
+Version 2.1.0 is the first stable release of Mamba Morphology. RC1 and RC3 were internal review candidates. RC2 (`v2.1.0rc2`) was the only public pre-release. Its published files remain unchanged.
 
 #### Fixes for issues inherited from Mamba Image
 
@@ -59,7 +79,7 @@ the source; distribution verification and publication are separate steps.
 
 #### Limitations identified during RC3 technical review (not fixes)
 
-- Documented [KI-010 through KI-026](KNOWN-ISSUES.md#findings-documented-after-rc3-review),
+- Documented [KI-010](KNOWN-ISSUES.md#ki-010) through [KI-026](KNOWN-ISSUES.md#ki-026),
   including labelling capacity and memory risks, slice consistency, file
   integrity, termination, and measurement discrepancies. The inherited
   mechanisms are distinguished from external Pillow behavior, the unprotected
@@ -82,7 +102,7 @@ the source; distribution verification and publication are separate steps.
 - Added [watershed checks](KNOWN-ISSUES.md#touching-markers-and-plateau-symmetry)
   for marker connectivity, reflection, transposition and valued idempotence.
 - Recorded [KI-028](KNOWN-ISSUES.md#ki-028) for inherited DOS and mixed
-  line endings. Normalization is scheduled after 2.1.0.
+  line endings. This remained open in 2.1.0.
 
 #### Testing infrastructure added in Mamba Morphology
 
@@ -95,8 +115,8 @@ the source; distribution verification and publication are separate steps.
 - Added a separate, manually dispatched Distributions workflow that builds
   one source archive and four wheels (CPython 3.12/3.13 on Windows x64 and
   manylinux_2_28 x86-64), verifies installed-wheel tests and records
-  checksums and provenance. RC3 was used for the trial; 2.1.0 requires its
-  own run on the exact release commit. Neither workflow publishes packages.
+  checksums and provenance. [Distributions #3](https://github.com/sliderzzzzz-cyber/mamba-morphology/actions/runs/50533323763)
+  verified the release commit. Neither workflow publishes packages.
 
 #### Documentation corrections for issues introduced in Mamba Morphology
 

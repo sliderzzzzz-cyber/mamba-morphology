@@ -4,12 +4,7 @@ Mamba Morphology continues the development of
 [Mamba Image](https://github.com/nicolasBeucher/mamba-image),
 a Python and C library for mathematical morphology.
 
-Version 2.1.0 is the first stable version of the fork: modern Python packaging
-with the original `import mamba` interface, targeted corrections to inherited
-behavior, and documented limitations for scientific use. It incorporates the
-changes tested in the internal, unpublished 2.1.0rc3 review candidate; that
-candidate was never a public release. The published RC1 and RC2 remain historical
-pre-releases. See the [changelog](CHANGELOG.md#210) for differences from RC2.
+Version 2.1.0 is the first stable release of the fork. It modernizes Python packaging, preserves the original `import mamba` interface, fixes several inherited issues, and documents limitations for scientific use. RC2 was the only public pre-release of 2.1.0. See the [changelog](CHANGELOG.md#210) for changes since RC2.
 
 **Important limitations for quantitative work.** Dense isolated components can
 cause native memory corruption and incorrect labels in [label](KNOWN-ISSUES.md#ki-010)
@@ -28,6 +23,7 @@ accelerated dodecagonal operators can lose pixels. See the
 Distinct watershed markers must not touch on the selected grid; areas can
 change under transformations on equal-height plateaux. See [marker and plateau
 precautions](KNOWN-ISSUES.md#touching-markers-and-plateau-symmetry).
+Check [geodesic reachability](KNOWN-ISSUES.md#ki-029), [the center direction](KNOWN-ISSUES.md#ki-030) and [full masks](KNOWN-ISSUES.md#ki-052) before computing distances. [Empty-edge skeletons](KNOWN-ISSUES.md#ki-031) can lose centers. Check the [gain rule](KNOWN-ISSUES.md#ki-032) and keep [P iteration masks](KNOWN-ISSUES.md#ki-033) for temporal analysis.
 Keep original data, use fresh outputs, and independently validate values
 and measurements. See the [complete issue register](KNOWN-ISSUES.md).
 
@@ -37,18 +33,11 @@ Eduard Levin leads Mamba Morphology. He sets the scientific goals and
 requirements, tests the software, and decides which changes to accept
 and when to publish a release.
 
-Under his direction, OpenAI's Astra 6.2, Astra 6.3 and Sol 6.2 models
-write the code changes for this fork through ChatGPT and Codex.
-The original Mamba Image code remains the work of its
-[original contributors](LICENSE).
+Under his direction, OpenAI’s Astra 6.2, Astra 6.3 and Sol 6.2 (via ChatGPT and Codex) work alongside Anthropic’s Claude Opus to analyze research papers on mathematical morphology and write code for the fork. Claude Opus drafted the initial development plan and wrote a patch for the C core used in the internal RC1 build.
 
-Independent technical reviewers across releases include Kimi K3.1 Pro (MoonshotAI), GLM 5.4 (Z.ai), Qwen4 Max (Qwen), MiniMax M4 (MiniMax) and DeepSeek V4.1 Flash (DeepSeek).
+The original Mamba Image code remains the work of its [original contributors](LICENSE).
 
-For 2.1.0rc3, Kimi reviewed segmentation, MiniMax checked morphology
-against an independent geometric reference, Qwen examined data integrity and file
-handling, and DeepSeek tested the C core and memory handling. GLM reviewed RC2,
-not RC3. Findings are checked against the source code and reproducible tests before
-acceptance.
+Independent technical reviewers across releases include Kimi K3.1 Pro (MoonshotAI), GLM 5.4 (Z.ai), Qwen4 Max (Qwen), MiniMax M4 (MiniMax) and DeepSeek V4.1 Flash (DeepSeek). Findings are checked against the source code and reproducible tests before acceptance.
 
 ## Documentation
 
@@ -68,9 +57,7 @@ acceptance.
 
 The changelog separates fixes for bugs inherited from Mamba Image 2.0.2
 from fixes for issues introduced in this fork and from new features.
-In RC1 and RC2, before comparing measurements across grids, check the
-[grid workaround](KNOWN-ISSUES.md#grid-workaround) for `ultimateBuildOpening`
-and `diameterLabelling`.
+We follow Semantic Versioning. Compatible fixes go into 2.1.x, compatible new features into 2.2.0 and breaking public API changes into the next major version.
 
 ## Migrating from Mamba Image 2.0.2
 
@@ -91,8 +78,7 @@ and [source builds](https://github.com/nicolasBeucher/mamba-image/issues/4).
 
 ## Installing 2.1.0
 
-Choose a verified wheel from the [GitHub Releases page](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases)
-when the 2.1.0 distributions are available. The planned binary targets are
+Choose a wheel from [the 2.1.0 release](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0). The four wheels cover
 standard CPython 3.12 and 3.13 on Windows x64 and Linux x86-64
 (manylinux_2_28, glibc-based). Match the ABI and platform tags; source
 compatibility testing does not imply wheel availability. Compare SHA-256 with

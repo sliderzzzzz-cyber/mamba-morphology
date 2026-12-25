@@ -1,6 +1,6 @@
 # Mamba Morphology 2.1.0 | Supplement to the Mamba Image user manual
 
-This supplement covers 2.1.0, including fixes and clarifications first tested in the internal RC3 candidate, and retains notes for RC1 and RC2. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
+This supplement covers 2.1.0. The [original Mamba Image manual](mamba-um/mamba-um.tex) covers image types, grids and basic morphology. Read the [known issues](../KNOWN-ISSUES.md) before measuring connected components or exchanging label images.
 
 ## Choosing a grid for reconstruction and segmentation
 
@@ -32,9 +32,7 @@ With the 2.1.0 [KI-002 fix](../KNOWN-ISSUES.md#ki-002), `diameterLabelling` uses
 
 On 1-, 8- and 32-bit inputs, `diameterLabelling`, `measureLabelling` and `partitionLabel` use the current default when you omit `grid`. You can pass `grid` by name to all three functions.
 
-In RC1 and RC2, match the global default to the explicitly supplied grid for both `ultimateBuildOpening` and `diameterLabelling`. See the [workaround](../KNOWN-ISSUES.md#grid-workaround).
-
-**Feret diameters ([KI-006](../KNOWN-ISSUES.md#ki-006)).** In RC2 and 2.1.0, `feretDiameterLabelling(image, diameters, "horizontal")` uses the current default grid to find connected components. There is no `grid` argument. The two bright pixels above each get 2 on `SQUARE` and 1 on `HEXAGONAL`. The same holds for `"vertical"` in this example.
+**Feret diameters ([KI-006](../KNOWN-ISSUES.md#ki-006)).** In 2.1.0, `feretDiameterLabelling(image, diameters, "horizontal")` uses the current default grid to find connected components. There is no `grid` argument. The two bright pixels above each get 2 on `SQUARE` and 1 on `HEXAGONAL`. The same holds for `"vertical"` in this example.
 
 Width and height include both end pixels. The 8-bit image above is a partition, so its zero-valued cell also gets a width of 64 and a height of 8. On a binary image the background stays zero. The separate function `computeFeretDiameters` measures the whole binary set and uses coordinate differences without adding one.
 
@@ -108,7 +106,7 @@ For Pillow operations, `mamba.Mamba2PIL(image)` returns mode `I`. All 32 bits su
 
 ## Saving labels as PNG
 
-In the published RC2, use TIFF for 32-bit labels. With the 2.1.0 [KI-008 fix](../KNOWN-ISSUES.md#ki-008), a 32-bit Mamba image can be saved as a 16-bit grayscale PNG if every value is in the range 0–65,535. Mamba preserves each number without scaling. Even a map containing only zeros and ones uses 16 bits per pixel.
+With the 2.1.0 [KI-008 fix](../KNOWN-ISSUES.md#ki-008), a 32-bit Mamba image can be saved as a 16-bit grayscale PNG if every value is in the range 0–65,535. Mamba preserves each number without scaling. Even a map containing only zeros and ones uses 16 bits per pixel.
 
 ```python
 from pathlib import Path
@@ -143,11 +141,11 @@ A single value of 65,536 or more raises `ValueError` before Mamba creates or ove
 
 **Positioning the viewer.** For a 512 × 256 image, `image.show(zoom=4, at=(128, 128))` requests horizontal and vertical scroll fractions of ¼ and ½ respectively. Window size and the available scroll range affect the visible position.
 
-**Mamba Shell.** Run `import mambaShell` and then `mambaShell.Demo1()`. Press Enter at the first prompt. The demo loads the bundled `demo.bmp` into `im1` and pauses again. Type `q` and press Enter to quit. Mamba Image inserted a Windows path into a Python command where backslashes could be read as escape sequences. RC2 escapes the path when constructing the command. A regression test checks that the loader receives the original path and the next pause accepts `q`.
+**Mamba Shell.** Run `import mambaShell` and then `mambaShell.Demo1()`. Press Enter at the first prompt. The demo loads the bundled `demo.bmp` into `im1` and pauses again. Type `q` and press Enter to quit. Mamba Image inserted a Windows path into a Python command where backslashes could be read as escape sequences. Mamba Morphology escapes the path when constructing the command. A regression test checks that the loader receives the original path and the next pause accepts `q`.
 
-## Limitations for quantitative work (RC3 review)
+## Limitations for quantitative work
 
-The [issue register](../KNOWN-ISSUES.md) records limitations, not fixes.
+The [issue register](../KNOWN-ISSUES.md) separates open issues from fixes.
 Before measuring a dense binary mask or highly fragmented partition,
 avoid the affected 2D and 3D labelling paths, including indirect calls
 from measurement operators. Use an independently validated component
@@ -204,3 +202,9 @@ On SQUARE, do not subtract `computeConnectivityNumber` from
 diagonal contacts differently. For 8-connected objects, count 4-connected
 background regions that do not touch the frame
 ([KI-027](../KNOWN-ISSUES.md#ki-027)).
+
+**Distances.** For `geodesicDistance`, use a symmetric neighborhood including the center. Each mask component must contain a pixel outside the input set. Otherwise watch for [fixed points](../KNOWN-ISSUES.md#ki-029) or [cycles](../KNOWN-ISSUES.md#ki-030). Reject full masks before computing [isotropic distance](../KNOWN-ISSUES.md#ki-052) with `FILLED`.
+
+**Skeletons.** For a known zero exterior, pad with zeros preserving row parity before calling [binarySkeletonByOpening](../KNOWN-ISSUES.md#ki-031) with `EMPTY`. Crop both outputs and verify reconstruction. A center code equals the number of elementary dilations plus one. A singleton has code 1. For grayscale skeletons the first map stores maximum residual thickness.
+
+**Hierarchies.** At height 3 and gain 2 the local [comparison](../KNOWN-ISSUES.md#ki-032) accepts 5 and rejects 6 before gap repair. Save each iteration mask for [segmentByP](../KNOWN-ISSUES.md#ki-033). Thresholds of the sum form nested sets but cannot date a returning contour. Check [example limitations](../KNOWN-ISSUES.md#additional-findings-since-210) before adapting Git scripts.

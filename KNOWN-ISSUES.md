@@ -1,4 +1,4 @@
-# Mamba Morphology 2.1.0 issue register
+# Mamba Morphology issue register
 
 **Important limitations for quantitative work.** [2D labelling](#ki-010)
 and [3D labelling](#ki-011) may give incorrect labels and corrupt native
@@ -17,42 +17,58 @@ Big-endian unsigned 32-bit files can fail to open ([KI-007](#ki-007)).
 A separate [disk-read failure](#ki-023) was observed in one environment.
 Keep the original and verify the pixel values independently before measurement.
 
-The table compares [RC2](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0rc2)
-with [2.1.0](CHANGELOG.md#210), incorporating the unpublished internal RC3
-review candidate. KI-010 through KI-028 are open findings documented during
-and after the RC3 review. Fixed entries describe changes in the 2.1.0 source,
-first tested in RC3; the build report for each exact distribution is separate.
+**Check before processing.** [Geodesic distance](#ki-029) can cycle even with [reachable sources](#ki-030). [Isotropic distance](#ki-052) can stall on a full mask. [Binary skeletons](#ki-031) can vanish at the frame. Review [P thresholds](#ki-032) and [iteration histories](#ki-033) before interpreting a hierarchy.
 
-| ID | Affected operation or file | Origin | Severity | RC2 / 2.1.0 |
+## Open issues
+
+These 44 entries affect 2.1.0 or its accompanying Git examples and remain open on the development branch. The release had 21 open entries in its original register. [KI-028](#ki-028) has since been fixed on `master`. The 24 additional reports document pre-existing behavior.
+
+| ID | Operation or file | Origin | Severity | Status |
 | --- | --- | --- | --- | --- |
-| [KI-001](#ki-001) | `ultimateBuildOpening` | Inherited | Medium | Open in RC2, [fixed in 2.1.0 source](CHANGELOG.md#210) |
-| [KI-002](#ki-002) | `diameterLabelling` | Inherited | Medium | Open in RC2, [fixed in 2.1.0 source](CHANGELOG.md#210) |
-| [KI-003](#ki-003) | Standard viewer zoom | Inherited | Medium | Open in RC2, [fixed in 2.1.0 source](CHANGELOG.md#210) |
-| [KI-004](#ki-004) | Initial zoom in interactive dialogs | Inherited | Low | Open in RC2, [fixed in 2.1.0 source](CHANGELOG.md#210) |
-| [KI-005](#ki-005) | Missing guide in the source distribution | Introduced | Low | Open in RC2, [fixed in 2.1.0 source](CHANGELOG.md#210) |
-| [KI-006](#ki-006) | `feretDiameterLabelling` connectivity | Inherited behavior | Unrated | RC2 question [clarified in 2.1.0](CHANGELOG.md#210), no defect confirmed |
-| [KI-007](#ki-007) | Big-endian unsigned TIFF import | External (generated files); original file under investigation | Unrated | Open in both; upstream report closed |
-| [KI-008](#ki-008) | 32-bit labels saved as PNG | Inherited | High | Open in RC2, [fixed in 2.1.0 source](CHANGELOG.md#210) |
-| [KI-009](#ki-009) | Deflate-compressed big-endian int32 TIFF import | External (Pillow) | High | Open in both; upstream report closed, workaround available |
-| [KI-010](#ki-010) | label (2D; 1/8/32-bit) | Inherited | High | RC3 confirmed; open |
-| [KI-011](#ki-011) | label3D (8/32-bit) | Inherited | High | RC3 confirmed; open |
-| [KI-012](#ki-012) | label3D (8/32-bit memory leak) | Inherited | High | RC3 confirmed; open |
-| [KI-013](#ki-013) | image3DMb slice conversion/replacement | Inherited | High | RC3 mechanism confirmed; open |
-| [KI-014](#ki-014) | image3DMb.save/load | Inherited | High | RC3 confirmed; open |
-| [KI-015](#ki-015) | imageMb.load (8 to 32 bits) | Inherited | High | RC3 confirmed; open |
-| [KI-016](#ki-016) | hierarchical segmentation at 255 | Inherited | High | RC3 confirmed; open |
-| [KI-017](#ki-017) | watershedSegment (32-bit full flooding) | Inherited | High | RC3 confirmed; open |
-| [KI-018](#ki-018) | label / areaLabelling (aliased buffers) | Inherited | High | RC3 confirmed; open |
-| [KI-019](#ki-019) | shift (32-bit row fill) | Inherited | High | RC3 confirmed; open |
-| [KI-020](#ki-020) | cellsComputeDistance (8/32-bit background and large IDs) | Inherited | High | RC3 confirmed; open |
-| [KI-021](#ki-021) | largeDodecagonalDilate/Erode (size 2) | Inherited | High | RC3 confirmed; open |
-| [KI-022](#ki-022) | mulRealConst | Inherited | Medium | RC3 confirmed; open |
-| [KI-023](#ki-023) | Deflate 32-bit TIFF disk read | Under investigation | High | RC3 environment-specific symptom; open |
-| [KI-024](#ki-024) | imageMb.save (unsupported JPEG/BMP) | External + unprotected inherited save path | High | RC3 confirmed; open |
-| [KI-025](#ki-025) | Ordinary and accelerated dodecagons (frame edge) | Inherited | Medium | RC3 discrepancy confirmed; open |
-| [KI-026](#ki-026) | largeLinearDilate3D/Erode3D (FCC edge) | Inherited | Medium | RC3 discrepancy confirmed; open |
-| [KI-027](#ki-027) | `computeConnectivityNumber` (SQUARE) | Inherited | High | RC3 confirmed, open |
-| [KI-028](#ki-028) | DOS and mixed line endings in tracked files | Inherited | Low | Confirmed in source, open |
+| [KI-007](#ki-007) | Big-endian unsigned TIFF import | External (generated files); original file under investigation | Unrated | Open |
+| [KI-009](#ki-009) | Deflate-compressed big-endian int32 TIFF import | External (Pillow) | High | Open |
+| [KI-010](#ki-010) | label (2D; 1/8/32-bit) | Inherited | High | Open |
+| [KI-011](#ki-011) | label3D (8/32-bit) | Inherited | High | Open |
+| [KI-012](#ki-012) | label3D (8/32-bit memory leak) | Inherited | High | Open |
+| [KI-013](#ki-013) | image3DMb slice conversion/replacement | Inherited | High | Open |
+| [KI-014](#ki-014) | image3DMb.save/load | Inherited | High | Open |
+| [KI-015](#ki-015) | imageMb.load (8 to 32 bits) | Inherited | High | Open |
+| [KI-016](#ki-016) | hierarchical segmentation at 255 | Inherited | High | Open |
+| [KI-017](#ki-017) | watershedSegment (32-bit full flooding) | Inherited | High | Open |
+| [KI-018](#ki-018) | label / areaLabelling (aliased buffers) | Inherited | High | Open |
+| [KI-019](#ki-019) | shift (32-bit row fill) | Inherited | High | Open |
+| [KI-020](#ki-020) | cellsComputeDistance (8/32-bit background and large IDs) | Inherited | High | Open |
+| [KI-021](#ki-021) | largeDodecagonalDilate/Erode (size 2) | Inherited | High | Open |
+| [KI-022](#ki-022) | mulRealConst | Inherited | Medium | Open |
+| [KI-023](#ki-023) | Deflate 32-bit TIFF disk read | Under investigation | High | Open |
+| [KI-024](#ki-024) | imageMb.save (unsupported JPEG/BMP) | External + unprotected inherited save path | High | Open |
+| [KI-025](#ki-025) | Ordinary and accelerated dodecagons (frame edge) | Inherited | Medium | Open |
+| [KI-026](#ki-026) | largeLinearDilate3D/Erode3D (FCC edge) | Inherited | Medium | Open |
+| [KI-027](#ki-027) | `computeConnectivityNumber` (SQUARE) | Inherited | High | Open |
+| [KI-029](#ki-029) | Library — Geodesic distance without a source | Inherited | High | Open |
+| [KI-030](#ki-030) | Library — Geodesic distance without the center | Inherited | High | Open |
+| [KI-031](#ki-031) | Library — Missing binary skeleton at an empty edge | Inherited | High | Open |
+| [KI-032](#ki-032) | API documentation — Threshold in standard and P segmentation | Inherited | Medium | Open |
+| [KI-033](#ki-033) | API documentation — P thresholds can misrepresent iterations | Inherited | High | Open |
+| [KI-034](#ki-034) | Example — Python 3 directional operators | Inherited | Medium | Open |
+| [KI-035](#ki-035) | Example documentation — Fiber intercept length | Inherited | Medium | Open |
+| [KI-036](#ki-036) | Example — Rock marker filtering discards the closing | Inherited | Medium | Open |
+| [KI-037](#ki-037) | Example — Low-byte truncation of size maps | Inherited | High | Open |
+| [KI-038](#ki-038) | Example — Flood level and accepted mask disagree | Inherited | High | Open |
+| [KI-039](#ki-039) | Example — Floating flood increment | Inherited | Medium | Open |
+| [KI-040](#ki-040) | Example — Zero starts full flooding | Inherited | High | Open |
+| [KI-041](#ki-041) | Example — Unwritten flood output above capacity | Inherited | Medium | Open |
+| [KI-042](#ki-042) | Example — Refinement can leave the valid flood interval | Inherited | Medium | Open |
+| [KI-043](#ki-043) | Example — Queued pixels drawn as flooded | Inherited | High | Open |
+| [KI-044](#ki-044) | Example — Terrain maxima share the flood color | Inherited | Medium | Open |
+| [KI-045](#ki-045) | Historical example — Road marker acceptance favors low overlap | Inherited | Medium | Open |
+| [KI-046](#ki-046) | Historical example — Floating coordinates in both Road examples | Inherited | Medium | Open |
+| [KI-047](#ki-047) | Historical example documentation — Missing Road color display switch | Inherited | Low | Open |
+| [KI-048](#ki-048) | Historical example — Obsolete Road import | Inherited | Low | Open |
+| [KI-049](#ki-049) | Example — Adaptive horizontal opening depends on the default grid | Inherited | Medium | Open |
+| [KI-050](#ki-050) | Example — Traffic height passed as a float | Inherited | Medium | Open |
+| [KI-051](#ki-051) | Example documentation — Traffic subtraction described in reverse | Inherited | Medium | Open |
+| [KI-052](#ki-052) | Library — Isotropic distance on a full field | Inherited | High | Open |
 
 ## How to read the table
 
@@ -74,131 +90,7 @@ processing. Medium covers more limited measurement discrepancies or failed
 operations; low indicates an inconvenience with a straightforward workaround.
 Keep each ID when a fix ships and link it to the corresponding changelog entry.
 
-## Measurement and connectivity
-
-### KI-001
-
-**Scope and confidence:** Mamba Image 2.0.2 and RC1/RC2; high confidence from source and regression tests; medium severity. Expected consistent requested-grid reconstruction. Final-distribution acceptance remains pending.
-
-**Ultimate opening by reconstruction.** When `grid` differs from `DEFAULT_GRID`,
-`ultimateBuildOpening` can change the residue or the size assigned to a structure.
-The [original erosion and reconstruction](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/residues.py#L249-L262)
-use the requested structuring element and the global reconstruction grid respectively.
-The same calls remain in RC1 and RC2. Use the [grid workaround](#grid-workaround) for those releases.
-
-**Fixed in 2.1.0 source (first tested in RC3).** Every erosion and reconstruction uses
-the selected grid. Omitting `grid` uses the current default.
-
-### KI-002
-
-**Scope and confidence:** Mamba Image 2.0.2 and RC1/RC2; high confidence from source and regression tests; medium severity. Expected one consistent connectivity for the requested grid. Final-distribution acceptance remains pending.
-
-**Directional diameter.** With different explicit and default grids,
-`diameterLabelling` may count boundary pixels in the wrong connected component.
-The [original boundary calculation](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L111-L132)
-uses the requested grid. The subsequent [component measurement](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L37-L57)
-uses default connectivity. RC1 and RC2 retain both steps.
-
-**Fixed in 2.1.0 source (first tested in RC3).** `diameterLabelling` uses the selected
-grid for boundary detection and component labelling on 1-, 8- and 32-bit
-images. Omitting `grid` uses the current default. The published RC2 files
-are unchanged.
-
-In Serge Beucher's [Labelling Operators](https://www.researchgate.net/publication/281185482_Labelling_Operators_Programming_tricks_with_MAMBA)
-(pp. 3–7), directional intersections are counted per component. The
-direction and the component grouping must use consistent connectivity.
-An integer intersection count does not include the metric scale factor
-used by `computeDiameter`.
-
-### Grid workaround
-
-In RC1 and RC2, match the global grid to the explicit argument during the call.
-Save a grid constant because `setDefaultGrid` mutates the default object in place.
-Use this only in a single thread or an isolated process. Record the grid with your results.
-
-```python
-import mamba
-
-def measure_diameter(binary, direction, grid):
-    previous = (mamba.SQUARE if mamba.DEFAULT_GRID == mamba.SQUARE
-                else mamba.HEXAGONAL)
-    result = mamba.imageMb(binary, 32)
-    try:
-        mamba.setDefaultGrid(grid)
-        mamba.diameterLabelling(binary, result, direction, grid=grid)
-    finally:
-        mamba.setDefaultGrid(previous)
-    return result
-```
-
-For KI-001 in RC1 and RC2, use the same `try` and `finally` pattern around
-`mamba.ultimateBuildOpening(image, residue, sizes, grid=grid)`.
-Allocate `residue` at the input depth and `sizes` at depth 32.
-
-### KI-006
-
-**Scope and confidence:** Mamba Image 2.0.2 and RC2 and 2.1.0 behavior; high confidence in tested connectivity, no confirmed defect and no severity rating. Expected connected-cell extents; no workaround needed beyond recording the default grid.
-
-**Feret diameter.** The RC2 review raised a question about diagonal contacts.
-The results agree with the connected-component definition. 2.1.0 documents and tests (first clarified in RC3)
-this behavior. The calculation and API are unchanged.
-
-`feretDiameterLabelling` uses the current `DEFAULT_GRID` for connectivity and
-has no `grid` argument. Binary background stays zero. In 8-bit and 32-bit
-partitions, each connected region of equal value is a separate cell, including
-regions with value zero. The horizontal and vertical labels count columns and
-rows from the minimum through the maximum coordinate, inclusive.
-
-For example, two isolated foreground pixels at `(20, 2)` and `(21, 3)` form
-one particle on `SQUARE` and two on `HEXAGONAL`. Both pixels get 2 on each
-axis on the first grid and 1 on the second. Move the pair down one row and
-both grids give 2. Record the default grid with your measurements.
-
-Serge Beucher's [Labelling Operators](https://www.researchgate.net/publication/281185482_Labelling_Operators_Programming_tricks_with_MAMBA)
-describes the coordinate field and reconstruction in section 2.2.1 and the
-annex. The [Mamba Image 2.0.2 implementation](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L134-L196)
-uses `SQUARE` to generate coordinates. It leaves connectivity to `build` and
-`dualBuild` for particles and to `cellsBuild` for partition cells.
-
-## Windows display
-
-### KI-003
-
-**Scope and confidence:** Mamba Image 2.0.2 mechanism and RC2 reproduction; medium severity, high confidence. Expected a valid nonzero display size. Final manual Tk acceptance remains pending.
-
-**Standard viewer in RC2.** Zooming a 256 × 8 strip below 12.5% in `image.show()`
-can request a 16 × 0 resize and trigger a Tk callback error. The
-[original zoom check](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mambaDisplay/display2D.py#L314-L325)
-tests the current width twice. The image data remain intact.
-Press lowercase `z` to return to a valid scale. The RC2 lower limit applies
-only to `dynamicThreshold`, `interactiveSegment` and `superpose`.
-
-**Fixed in 2.1.0 source (first tested in RC3).** The standard viewer keeps the current scale
-and warns when the next zoom-out step would make either display dimension
-zero. A 256 × 8 strip stops at 32 × 1 pixels (12.5%). The next zoom-in step
-returns it to 64 × 2 pixels (25%).
-
-### KI-004
-
-**Scope and confidence:** Mamba Image 2.0.2 mechanism and RC2 reproduction; low severity, high confidence. Expected the initial scale to respect both dimensions. Final manual Tk acceptance remains pending.
-
-**Initial scale in RC2.** Those three dialogs may open a 64 × 256 image at 400%
-(256 × 1024). The [original sizing loop](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mambaDisplay/extra.py#L68-L81)
-compares lists in width-first order, so a tall image can exceed the height limit.
-Press `a` or scroll down to reduce the scale.
-
-**Fixed in 2.1.0 source (first tested in RC3).** All three dialogs check both dimensions
-when choosing the initial scale. With the default bounds of 256 and 512
-pixels, a 64 × 256 image opens at 200% (128 × 512 pixels). If the two bounds
-cannot both be met at a power-of-two scale, the dialogs keep both dimensions
-at least one pixel and stay within the maximum whenever possible.
-
-**Space in `superpose`.** The [original display modes](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mambaDisplay/extra.py#L947-L995)
-remain in use. Space switches two grayscale images. If either input is binary,
-the overlay stays visible. RC2 corrected the Windows key binding. The tagged
-guide described its visible effect too broadly.
-
-## File formats
+## TIFF import
 
 ### KI-007
 
@@ -254,29 +146,6 @@ All eight labels survived this conversion and both Mamba loading paths.
 The RC2 Windows writer already uses `II`. The tested legacy signed Mamba
 files retained their bits. See [KI-009](#ki-009) for compressed signed MM files.
 
-### KI-008
-
-**Scope and confidence:** original save mechanism and RC2 with tested Pillow versions; high severity, high confidence. Expected exact supported values or rejection before writing. Fixed in 2.1.0 source; final package acceptance is separate.
-
-**PNG export.** The [original save path](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/base.py#L206-L220)
-passes images to Pillow. RC2 still uses that path for PNG. In tests with
-Pillow 11.1.0 and 12.3.0, 65,536 became 65,535 and 4,294,967,295 became zero.
-Only 12.3.0 emitted a deprecation warning. Pillow 13.0.0 rejected mode `I`
-even for small labels and could truncate an existing file before raising an error.
-
-Use `image.save("labels.tif")` or `.tiff`. The RC2 Windows writer produces
-little-endian, single-channel, unsigned classic TIFF. It does not write BigTIFF.
-`Mamba2PIL()` retains the [original Pillow mode I](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/utils.py#L161-L183).
-The bits survive, but Pillow reads the high bit as a sign, so 4,294,967,295
-appears as −1.
-
-**Fixed in 2.1.0 source (first tested in RC3).** For depth 32, `image.save("labels.png")`
-writes a 16-bit grayscale PNG without scaling if every label is at most 65,535.
-A larger label raises `ValueError` before Mamba opens the file or writes to a
-named stream. The 2D viewer displays the error and suggests TIFF.
-Calling `mamba.Mamba2PIL(image).save("labels.png")` bypasses this check
-and still depends on Pillow's mode `I` encoder.
-
 ### KI-009
 
 **Scope and confidence:** RC2 wheel with tested Pillow releases, 2.1.0 retains the read path tested in RC3; external, high severity and high confidence for the generated files. Expected identical signed values before Mamba conversion irrespective of compression or byte order. Open downstream; upstream issue closed.
@@ -329,49 +198,9 @@ This copies pixel values only. Mamba interprets the preserved bits as
 unsigned labels at depth 32. For example, −1 becomes `4294967295`. For
 signed measurements, retain the signed array for numerical analysis.
 
-## Packaging and documentation
+## Processing and data integrity
 
-### KI-005
-
-**Scope and confidence:** RC2 source distribution, introduced by the fork; low severity, high confidence. Expected all linked guide files in the archive. Recheck the final source distribution.
-
-**Missing guide in the RC2 source distribution.** The fork added the
-[supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/59371d60f3c7d78bc5c26a3d40bdc7da3a0881ee)
-and linked it from the [RC2 README](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/a045e585a77e76ba7038647253821223e2c123d0/README.md#L10).
-The [RC2 source manifest](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/a045e585a77e76ba7038647253821223e2c123d0/MANIFEST.in) omitted the guide.
-The published `mamba_morphology-2.1.0rc2.tar.gz` contains the README but
-lacks `doc/mamba-morphology-guide.md`. Use the
-[English supplement](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/download/v2.1.0rc2/USER-GUIDE.md)
-or the [Russian supplement in the repository](doc/mamba-morphology-guide.md).
-
-**Fixed in 2.1.0 source (first tested in RC3).** New source distributions include
-the [English supplement](doc/mamba-morphology-guide-en.md), the Russian
-supplement, [installation instructions](INSTALL.md), [compatibility notes](doc/compatibility.md),
-the original manual sources, the changelog and this register. The published
-RC2 archive remains unchanged.
-
-The review wheel targets Windows x64, standard CPython 3.13 and the x64 Microsoft
-Visual C++ runtime. The display tools require Tk. The realtime extension is separate.
-
-**Test coverage.** The fork's [partial-build tests](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/a045e585a77e76ba7038647253821223e2c123d0/test/testmamba/testGridPropagation.py)
-check output but do not isolate the final reconstruction step.
-The passing RC2 suite does not establish correctness for all grid combinations.
-
-
-## Findings documented after RC3 review
-
-The following findings refer to the internally reviewed RC3 source
-[bcfb55a](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/bcfb55a40842ea5d7873e4675aff946dff7b1386).
-For entries marked inherited, the cited implementation mechanism is present
-in Mamba Image 2.0.2 (31f605d) and retained in 2.1.0, including the intervening
-RC1/RC2 source; this is not a claim that every symptom was run on every
-released wheel. Observations below refer to the RC3 review unless stated
-otherwise. The reviewed Windows x64 wheel used CPython 3.13.18 and
-Pillow 13.0.0. Source comparison, independent reference results and
-review observations are distinguished from new release acceptance tests.
-No regression boundary or fix for these findings has been established.
-Workarounds marked precautions avoid the affected operation but are not
-a certified fix.
+The initial evidence for KI-010 through KI-026 came from internal RC3 review at [bcfb55a](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/bcfb55a40842ea5d7873e4675aff946dff7b1386), including Windows x64, CPython 3.13.18 and Pillow 13.0.0. Mechanisms remain in 2.1.0. Reproductions apply to the stated configurations. A precaution may change the result.
 
 ### KI-010
 
@@ -502,7 +331,13 @@ marker completed. This is not a claim about every image with a high
 maximum. Incomplete segmentation or nontermination can result.
 
 **Precaution:** avoid full flooding in that band; no verified equivalent
-workaround. The related 3D and basin paths require separate checks.
+workaround. The same 32-bit upper bound wraps to zero in
+[MB_Basins32](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/c-std/MB_Basins32.c#L95-L101),
+[MB3D_Basins32](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/c-std/MB3D_Basins32.c#L96-L102)
+and [MB3D_Watershed32](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/c-std/MB3D_Watershed32.c#L107-L113).
+This extends the arithmetic risk. Termination on each path needs separate evidence.
+In the 8-bit basin control a 255 barrier remains queued at exclusive limit 255
+and is processed at 256 or 0. The value 256 has a different meaning for 32-bit reliefs.
 
 Nicolas and Serge Beucher describe an earlier implementation using
 slices in [Hierarchical Queues](https://people.cmm.minesparis.psl.eu/users/beucher/publi/HQ_algo_desc.pdf#page=19)
@@ -562,6 +397,8 @@ one byte. Observe [KI-010](#ki-010) if extracting cells by labelling.
 The treatment of zero here is specific to distance. See [KI-006](#ki-006)
 for Feret measurements.
 
+Changing only the cell ID must preserve distance. A direct 5 × 5 check on both grids gave center 3 for IDs 1 and 255, but 1 for 256 and 257. Zero background gave 1 in every case.
+
 ### KI-021
 
 **Accelerated dodecagonal morphology, size 2.** High severity;
@@ -581,6 +418,8 @@ paper). Two size-1 passes do not define the size-2 reference.
 `dodecagonalErode` on a sufficiently extended field. See [KI-025](#ki-025)
 before measuring objects near a boundary.
 
+On HEXAGONAL, `ultimateIsotropicOpening` uses the accelerated primitives and can reach size 2. Validate every measured scale independently. This is separate from loss at the physical buffer edge.
+
 ### KI-022
 
 **Precision of real multiplication.** Medium severity; inherited;
@@ -599,6 +438,8 @@ Serge Beucher's [unification paper](https://people.cmm.minesparis.psl.eu/users/b
 The appendix truncates to two decimal places. A factor of 2.55 already
 has two places. Losing a hundredth before the comparison can move the
 selected boundaries even when the level count agrees.
+
+At input 100, gains 1.13 through 1.16 in hundredths produced 112 through 115. Controls 1.50 and 2 gave 150 and 200. At gain 1.15 the [P comparison](#ki-032) therefore uses 113 instead of 114. A height of 114 changes the decision before gap repair.
 
 ### KI-023
 
@@ -670,6 +511,8 @@ If the exterior is unknown, report the assumption or exclude affected
 objects from quantitative comparisons. This 2D check does not establish
 the FCC boundary rule in [KI-026](#ki-026).
 
+The relevant edge is the allocated buffer edge. Record the original image bounds separately. Constructor alignment may already have introduced pixels outside the acquisition.
+
 ### KI-026
 
 **Accelerated linear 3D morphology at FCC boundaries.** Medium severity;
@@ -717,22 +560,238 @@ See Serge Beucher's [Measures in Mamba](https://people.cmm.minesparis.psl.eu/use
 (pp. 43–44). The text specifies 8-connected foreground. Agreement with
 the printed value alone does not test that convention.
 
-### KI-028
+On the released Windows CPython 3.13 wheel, `noise` also gave 2,097, matching a separate 4/8 count (3,309 − 1,212). HEXAGONAL with 6/6 adjacency gave 2,901 − 1,745 = 1,156, agreeing with the measured value. On `holes`, both controls gave 6 − 7 = −1. A 3 × 3 ring missing one corner illustrates why SQUARE `closeHoles` cannot count holes for 8/4. The central zero escapes diagonally on an 8-connected background and stays enclosed on a 4-connected background.
 
-**DOS and mixed line endings.** Low severity. Inherited, confirmed in
-source and open. [Mamba Image issue 3](https://github.com/nicolasBeucher/mamba-image/issues/3)
-reports DOS line endings. Both the 2.0.2 Git tree and commit
-[`24cd459`](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/24cd4591f02a175e5de4745f246fe4ad43cc2b7c)
-contain the same 104 CRLF files (100 Python, two C, one C++ and one BAT).
-Two more mix LF and CRLF, `src/python/packages/mamba/arithmetic.py`
-and `test/tools/__init__.py`. Automatic conversions can obscure a small
-change in a whole-file diff or interfere with patch application.
+## Additional findings since 2.1.0
 
-**Precaution.** Check the index column (`i/`) of `git ls-files --eol`
-separately from checkout settings. Preserve existing line endings for
-2.1.0. The first commit after release will isolate text normalization
-and repository attributes, retain CRLF for Windows batch checkouts,
-and leave binary files untouched.
+Each entry below is open and inherited from the 2.0.2 source. Scope and severity appear in the table and each description. Examples belong to Git, including the historical `script.ignore` files. They are absent from the published source distribution and four wheels. Example errors do not establish library defects. Python 3 checks used isolated functions on Windows x64, CPython 3.13. Cycles were established by finite transitions. Descriptions of source comments and docstrings refer to the unchanged code.
+
+### KI-029
+
+**Geodesic distance without a source.** Library · High · Open · 2.1.0 and master.
+
+A mask component fully covered by the input never shrinks. For two horizontal neighbors, take both as the mask and input. Two individual `lowerGeodesicErode` steps give 11 → 11 → 11. The loop tests only for emptiness. With one input pixel and a full neighborhood the states are 10 → 00 → 00. For symmetric neighborhoods including the center, require at least one mask pixel outside the input in every component. Otherwise flag unreachable distances separately. Never run the loop to test suspected cycles.
+
+[geodesy.py 251–269](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/python/packages/mamba/geodesy.py#L251-L269)
+
+### KI-030
+
+**Geodesic distance without the center.** Library · High · Open · 2.1.0 and master.
+
+Even with a reachable source, removing direction 0 can make the complement alternate instead of expanding. Use the same horizontal pair with only the left pixel set in the input and all nonzero directions. Two individual steps on either grid give 10 → 01 → 10. The distance loop cannot finish. Include the center for ordinary graph distances and check [source coverage](#ki-029). This changes the element. No equivalent workaround for a prescribed centerless element is known.
+
+[geodesy.py 251–269](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/python/packages/mamba/geodesy.py#L251-L269) · [erodil.py 314–325](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/python/packages/mamba/erodil.py#L314-L325)
+
+### KI-031
+
+**Missing binary skeleton at an empty edge.** Library · High · Open · 2.1.0 and master.
+
+`binarySkeletonByOpening` passes `EMPTY` to the distance transform but the top hat still erodes with a filled exterior. On a 64 × 8 field put a 2 × 2 square at the top left on SQUARE. On HEXAGONAL omit (1,1). All four or three singleton balls should survive. Both outputs are zero, so reconstruction loses the object. Translating by (+2,+2) recovers every center with code 1. With known zero exterior, pad with zeros, preserve row parity and crop after extraction. Check reconstruction. `FILLED` gives one center with code 2 and changes the problem.
+
+[residues.py 93–114](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/python/packages/mamba/residues.py#L93-L114)
+
+### KI-032
+
+**Threshold in standard and P segmentation.** API documentation · Medium · Open · 2.1.0 and master.
+
+The docstrings describe an inclusive comparison with the product. Before gap repair the effective ceiling for height `a` is `max(a, min(255, max(0, mulRealConst(a,gain) - 1)))`. For 3 and gain 2, height 5 passes and 6 fails. Use that predicate to audit decisions. The subtraction agrees with the discrete rule in the [unification paper](https://people.cmm.minesparis.psl.eu/users/beucher/publi/Unified_Segmentation.pdf#page=4) (pp. 4, 8–9). Fractional products also undergo integer conversion. [Coefficient truncation](#ki-022) is separate. This discrepancy concerns the description. No algorithm change is implied.
+
+[hierarchies.py 129–171](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/python/packages/mamba/hierarchies.py#L129-L171) · [hierarchies.py 184–224](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/python/packages/mamba/hierarchies.py#L184-L224)
+
+### KI-033
+
+**P thresholds can misrepresent iterations.** API documentation · High · Open · 2.1.0 and master.
+
+`segmentByP` adds masks before each update. A threshold of the sum always gives nested sets. It cannot reproduce a contour that disappears and returns. On a zero 128 × 32 8-bit field use Python `random.Random(9)`. For x = 8, 16, …, 120 and, within each column, y = 0, 8, 16, 24, fill (x,y) through (x,y+7) with the next `randrange(1,32)`. Apply `valuedWatershed` then trace up to four P steps, SQUARE and gain 2. At (8,3) heights are 15, 0, 17, 0. Code 2 includes the point at threshold 2 and excludes it at 3, reversing the two middle observations. Save individual masks for temporal analysis. Thresholds remain useful for the derived hierarchy. This test establishes no defect in the choice of hierarchy itself.
+
+[hierarchies.py 184–235](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/python/packages/mamba/hierarchies.py#L184-L235)
+
+### KI-034
+
+**Python 3 directional operators.** Example · Medium · Open · 2.1.0 and master.
+
+In all three scripts call `directionalErode` or `directionalDilate` with direction 1 or 2 and size 1. `/` passes a float to a bit shift in `linearErode` or `linearDilate` and raises `TypeError`. In isolated copies integer division for the even and odd direction formulas allowed all twelve calls to complete. This checks dispatch only.
+
+[Fibers_orientation_coding 65–116](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Fibers_orientation_coding/script.py#L65-L116) · [Modulus_and_azimut_of_directional_gradient 62–111](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Moderate/Modulus_and_azimut_of_directional_gradient/script.py#L62-L111) · [Directional_morphological_operators_in_12_or_16_directions 65–114](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Moderate/Directional_morphological_operators_in_12_or_16_directions/script.py#L65-L114)
+
+### KI-035
+
+**Fiber intercept length.** Example documentation · Medium · Open · 2.1.0 and master.
+
+After the [direction correction](#ki-034), feed `linearUltimateOpen` isolated horizontal runs of lengths 1 through 7 on SQUARE, direction 5. Codes are 0, 0, 1, 1, 2, 2, 3. Each standard erosion advances two pixels. The code counts surviving scales and cannot recover the claimed pixel length. Count the pixels directly for ordinary runs. No exact inverse from the code exists.
+
+[Fibers_orientation_coding 119–161](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Fibers_orientation_coding/script.py#L119-L161)
+
+### KI-036
+
+**Rock marker filtering discards the closing.** Example · Medium · Open · 2.1.0 and master.
+
+`buildOpen` reads `imWrk8` again and overwrites `imWrk9`. A 5 × 5 marker with a central hole leaves 0 pixels on SQUARE or 24 on HEXAGONAL. Feeding the closed mask into the opening gives 25 on both grids, as does a solid control. On `rocks.png` the marker area before background separation changes from 18,567 to 18,622 with sequential filtering. Keep a separate closed mask to implement the stated sequence. Recheck particle statistics.
+
+[Segmentation_of_heap_of_rocks_for_evaluating_its_size_distribution 63–70](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Segmentation_of_heap_of_rocks_for_evaluating_its_size_distribution/script.py#L63-L70)
+
+### KI-037
+
+**Low-byte truncation of size maps.** Example · High · Open · 2.1.0 and master.
+
+The examples use byte 0 for subsequent measurements. A value of 256 becomes zero. In `rocks.png`, 8,586 granulometry pixels exceed 255 (maximum 497). On a 256 × 64 field, columns 0 through 250 at 180 and the rest zero, the size and distance maxima are 290 and 289. In the color example a 320 × 64 step in red at x=315 with constant other channels gives quasi-distance 313 at the left edge, stored as 57. A road mask spanning columns 4 through 314 on 320 × 32 gives a maximum row code of 255 despite width 311. Check ranges before each conversion and keep full precision for measurements. No validated general replacement pipeline is available.
+
+[Segmentation_of_heap_of_rocks_for_evaluating_its_size_distribution 42–64](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Segmentation_of_heap_of_rocks_for_evaluating_its_size_distribution/script.py#L42-L64) · [Color_image_segmentation_with_quasidistance_of_gradient 34–53](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Color_image_segmentation_with_quasidistance_of_gradient/script.py#L34-L53) · [Traffic_measurement_vehicles_detection_and_counting 86–97](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Traffic_measurement_vehicles_detection_and_counting/script.py#L86-L97)
+
+### KI-038
+
+**Flood level and accepted mask disagree.** Example · High · Open · 2.1.0 and master.
+
+With `NED10Meter.tif`, SQUARE, seed 255 at (1337,81) and target 20,000,000, the first successful exclusive limit is 6667 on the coarse pass. The code backs up the level but keeps the successful volume. It returns about 6546.78 on Python 3 with 101,275 pixels and volume 28,104,118 from 6667. Integer steps alone still return 6547. Recompute mask and volume together at each trial. Independent integer checks at limits 6577 and 6578 give 19,950,289 and 20,030,554. The latter accepts 80,512 pixels. These are sample units.
+
+[Volume_controlled_flooding 43–88](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Volume_controlled_flooding/script.py#L43-L88)
+
+### KI-039
+
+**Floating flood increment.** Example · Medium · Open · 2.1.0 and master.
+
+On a 64 × 16 32-bit DEM of 201 with a single seeded pixel at height 1, target 1, refinement passes a float to `basinSegment` and raises `TypeError` on Python 3. The step also keeps shrinking past unit precision. Supply integer limits and stop after the unit step. Integer probes work, but the other search errors still apply.
+
+[Volume_controlled_flooding 69–88](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Volume_controlled_flooding/script.py#L69-L88)
+
+### KI-040
+
+**Zero starts full flooding.** Example · High · Open · 2.1.0 and master.
+
+Use a 64 × 16 32-bit DEM of 3 with one seeded pixel at 0 and target 1. The first limit is 0, the full-flood sentinel. All 1,024 pixels are accepted immediately and the returned level is about −120.22. A positive exclusive limit of 1 cannot pass the barrier. Start with explicit positive limits and verify the accepted mask. This small example is independent of [upper-band overflow](#ki-017).
+
+[Volume_controlled_flooding 69–88](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Volume_controlled_flooding/script.py#L69-L88)
+
+### KI-041
+
+**Unwritten flood output above capacity.** Example · Medium · Open · 2.1.0 and master.
+
+Set a 64 × 16 32-bit DEM to 4 except for one seed at height 1. Target 4 exceeds capacity 3. The function returns (5, 3) but leaves the single input marker in place instead of writing the whole flooded field. Reject infeasible targets before using the output. Verify the capacity separately on the full mask.
+
+[Volume_controlled_flooding 51–65](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Volume_controlled_flooding/script.py#L51-L65)
+
+### KI-042
+
+**Refinement can leave the valid flood interval.** Example · Medium · Open · 2.1.0 and master.
+
+On the same 1-to-4 field with feasible target 1, the first limit 1 accepts no volume. The next coarse limit 101 exceeds the search interval. Subtracting 200 gives −99 and the unsigned argument raises `OverflowError` before the next measurement. A direct positive limit 5 floods the field. Keep an explicit bracket including the top endpoint. No complete search fix has been validated.
+
+[Volume_controlled_flooding 69–84](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Volume_controlled_flooding/script.py#L69-L84)
+
+### KI-043
+
+**Queued pixels drawn as flooded.** Example · High · Open · 2.1.0 and master.
+
+At limit 6667 on the supplied DEM, 5,531 queued pixels have packed value `0x010000ff`. Byte 0 colors them like the 101,275 accepted pixels with value 255. Use the accepted full-word mask for this one-seed case. The archived PNG colors 106,809 pixels blue, including the separate background collision below. Its generating software version is unknown.
+
+[Volume_controlled_flooding 104–110](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Volume_controlled_flooding/script.py#L104-L110)
+
+### KI-044
+
+**Terrain maxima share the flood color.** Example · Medium · Open · 2.1.0 and master.
+
+Scaling the DEM to 0–255 and reserving 255 for blue makes the three unflooded global maxima blue too. Even a correct mask leaves this ambiguity. Render the mask separately or reserve a color outside the terrain scale. The union of maxima and low-byte selections reproduces the archived blue coordinates exactly.
+
+[Volume_controlled_flooding 20–27](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Volume_controlled_flooding/script.py#L20-L27) · [Volume_controlled_flooding 104–110](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Volume_controlled_flooding/script.py#L104-L110)
+
+### KI-045
+
+**Road marker acceptance favors low overlap.** Historical example · Medium · Open · 2.1.0 and master.
+
+Both `script.ignore` files describe accepting similar markers. The code accepts intersection below 0.2 times union. Overlaps 3/5 and 1/5 retain the old marker, 0/8 replaces it, two empty masks retain it. These are direct branch evaluations without video. Decide whether the threshold denotes minimum overlap or maximum change before reusing this logic. No validated tracking workaround.
+
+[Road_segmentation_in_realtime_condition 74–93](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Road_segmentation_in_realtime_condition/script.ignore#L74-L93) · [Road_color_segmentation_in_realtime_condition 75–93](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Road_color_segmentation_in_realtime_condition/script.ignore#L75-L93)
+
+### KI-046
+
+**Floating coordinates in both Road examples.** Historical example · Medium · Open · 2.1.0 and master.
+
+After isolating initialization from imports, a 64 × 64 frame gives center coordinates 32.0 under Python 3. `drawSquare` raises `TypeError` in `range`. Integer halves give a 31 × 31 square. This control does not validate capture or tracking.
+
+[Road_segmentation_in_realtime_condition 108–109](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Road_segmentation_in_realtime_condition/script.ignore#L108-L109) · [Road_color_segmentation_in_realtime_condition 109–110](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Road_color_segmentation_in_realtime_condition/script.ignore#L109-L110)
+
+### KI-047
+
+**Missing Road color display switch.** Historical example documentation · Low · Open · 2.1.0 and master.
+
+The comment promises a `draw` switch. `roadColorSegmentation` has no such argument and always uses basins in the overlay. Compare the monochrome [branch](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Road_segmentation_in_realtime_condition/script.ignore#L57-L66). Use the color listing only as a basin display reference. No tested edge mode.
+
+[Road_color_segmentation_in_realtime_condition 21–23](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Road_color_segmentation_in_realtime_condition/script.ignore#L21-L23) · [Road_color_segmentation_in_realtime_condition 56–65](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Road_color_segmentation_in_realtime_condition/script.ignore#L56-L65)
+
+### KI-048
+
+**Obsolete Road import.** Historical example · Low · Open · 2.1.0 and master.
+
+Both ignored scripts import `mamba.extra` before capture. The module is absent. `mambaDisplay.extra` resolves, but neither a complete port nor the separate realtime dependency was tested. No verified end-to-end workaround.
+
+[Road_segmentation_in_realtime_condition 22–26](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Road_segmentation_in_realtime_condition/script.ignore#L22-L26) · [Road_color_segmentation_in_realtime_condition 13–17](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Road_color_segmentation_in_realtime_condition/script.ignore#L13-L17)
+
+### KI-049
+
+**Adaptive horizontal opening depends on the default grid.** Example · Medium · Open · 2.1.0 and master.
+
+With scale 2, a horizontal run of three pixels survives on HEXAGONAL and disappears on SQUARE. Directions 2 and 5 are horizontal opposites only on HEXAGONAL. Set that default for this example and restore it afterwards. A length-two control disappears on both. The assumed nine-meter road width requires local calibration.
+
+[Traffic_measurement_vehicles_detection_and_counting 41–68](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Traffic_measurement_vehicles_detection_and_counting/script.py#L41-L68) · [Traffic_measurement_vehicles_detection_and_counting 81–97](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Traffic_measurement_vehicles_detection_and_counting/script.py#L81-L97)
+
+### KI-050
+
+**Traffic height passed as a float.** Example · Medium · Open · 2.1.0 and master.
+
+For the supplied traffic and mean frames the difference maximum is 144. Python 3 passes 72.0 to `subConst` through the local `deepMaxima`. `MB_ConSub` rejects it with `TypeError`. An integer 72 gives 1,903 selected pixels. This check covers an even maximum only. Choose a rounding rule before adapting it to odd maxima.
+
+[Traffic_measurement_vehicles_detection_and_counting 27–38](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Traffic_measurement_vehicles_detection_and_counting/script.py#L27-L38) · [Traffic_measurement_vehicles_detection_and_counting 99–107](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Traffic_measurement_vehicles_detection_and_counting/script.py#L99-L107)
+
+### KI-051
+
+**Traffic subtraction described in reverse.** Example documentation · Medium · Open · 2.1.0 and master.
+
+The description subtracts the mean from the current frame and later calls the markers minima. The code selects maxima of the clipped mean minus current frame. For mean 100 and current 40 the signal is 60 instead of 0. Reversing the contrast swaps the results. Follow the code for dark shadows.
+
+[Traffic_measurement_vehicles_detection_and_counting 9–19](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Traffic_measurement_vehicles_detection_and_counting/script.py#L9-L19) · [Traffic_measurement_vehicles_detection_and_counting 99–109](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Traffic_measurement_vehicles_detection_and_counting/script.py#L99-L109)
+
+### KI-052
+
+**Isotropic distance on a full field.** Library · High · Open · 2.1.0 and master.
+
+A completely foreground binary field with the default `FILLED` exterior stays full under both erosion branches. On 64 × 8, individual ordinary and conjugate steps each keep 512 pixels. The loop requires zero. A constant rock image can produce exactly this flat-zone mask. Reject a full mask before calling `isotropicDistance`. With `EMPTY` the same steps leave 372 and 244 pixels. Use that convention only for known empty surroundings. No finite distance to an absent background exists.
+
+[erodil.py 497–524](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/src/python/packages/mamba/erodil.py#L497-L524) · [Segmentation_of_heap_of_rocks_for_evaluating_its_size_distribution 49–57](https://github.com/sliderzzzzz-cyber/mamba-morphology/blob/f609c9bc686f890a9dce6c1fccaec3c481b8375f/examples/Advanced/Segmentation_of_heap_of_rocks_for_evaluating_its_size_distribution/script.py#L49-L57)
+
+## Fixed issues
+
+| ID | First fixed | Change |
+| --- | --- | --- |
+| <a id="ki-001"></a>KI-001 | [2.1.0](CHANGELOG.md#210) | `ultimateBuildOpening` respects the selected grid throughout. |
+| <a id="ki-002"></a>KI-002 | [2.1.0](CHANGELOG.md#210) | `diameterLabelling` uses consistent connectivity. |
+| <a id="ki-003"></a>KI-003 | [2.1.0](CHANGELOG.md#210) | The standard viewer stops before a dimension reaches zero. |
+| <a id="ki-004"></a>KI-004 | [2.1.0](CHANGELOG.md#210) | Initial dialog zoom accounts for both dimensions. |
+| <a id="ki-005"></a>KI-005 | [2.1.0](CHANGELOG.md#210) | The source distribution includes both guides and the manual inputs. |
+| <a id="ki-008"></a>KI-008 | [2.1.0](CHANGELOG.md#210) | 32-bit PNG export preserves 0–65,535 and rejects higher values. Use TIFF above 65,535. |
+| <a id="ki-028"></a>KI-028 | [Unreleased](CHANGELOG.md#unreleased) | [Normalized tracked text and defined Git attributes](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/f609c9bc686f890a9dce6c1fccaec3c481b8375f). Still present in 2.1.0. |
+
+## Clarified behavior
+
+### KI-006
+
+**Feret diameter.** [Clarified in 2.1.0](CHANGELOG.md#210). The inherited calculation and API are unchanged. The connected-component tests confirm the stated convention.
+
+`feretDiameterLabelling` uses the current `DEFAULT_GRID` for connectivity and
+has no `grid` argument. Binary background stays zero. In 8-bit and 32-bit
+partitions, each connected region of equal value is a separate cell, including
+regions with value zero. The horizontal and vertical labels count columns and
+rows from the minimum through the maximum coordinate, inclusive.
+
+For example, two isolated foreground pixels at `(20, 2)` and `(21, 3)` form
+one particle on `SQUARE` and two on `HEXAGONAL`. Both pixels get 2 on each
+axis on the first grid and 1 on the second. Move the pair down one row and
+both grids give 2. Record the default grid with your measurements.
+
+Serge Beucher's [Labelling Operators](https://www.researchgate.net/publication/281185482_Labelling_Operators_Programming_tricks_with_MAMBA)
+describes the coordinate field and reconstruction in section 2.2.1 and the
+annex. The [Mamba Image 2.0.2 implementation](https://github.com/nicolasBeucher/mamba-image/blob/31f605dbbf603c0103f8ae5d193e147947a3ff4a/src/python/packages/mamba/labellings.py#L134-L196)
+uses `SQUARE` to generate coordinates. It leaves connectivity to `build` and
+`dualBuild` for particles and to `cellsBuild` for partition cells.
 
 ## Contracts and questions requiring clarification
 
@@ -795,3 +854,5 @@ tie choices and do not require loss of an adjacent seed.
   an API extension, not an accepted KI-002 defect. An unnamed stream
   without a format does not violate KI-008. Very large radii on narrow
   images raise performance questions.
+
+**Skeleton and gradient codes.** In `binarySkeletonByOpening` a surviving center has distance code `r + 1` for a maximal ball obtained by `r` elementary dilations. Zero is reserved for absence. A singleton has code 1. In `skeletonByOpening` the first output is the largest residual thickness, which can differ from the top of a cylinder. Positive ties favor the largest index. `fullRegularisedGradient` also keeps the largest size at a positive tie, so record `maxSize` with the result.

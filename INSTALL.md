@@ -1,8 +1,7 @@
 # Installing Mamba Morphology 2.1.0
 
-Use the exact wheel and SHA-256 from the same 2.1.0 release manifest
-when the distributions are available on [GitHub Releases](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases).
-The planned wheel targets are standard CPython 3.12 and 3.13, Windows x64
+Use the wheel and SHA-256 manifest from [the 2.1.0 release](https://github.com/sliderzzzzz-cyber/mamba-morphology/releases/tag/v2.1.0).
+The four published wheels cover standard CPython 3.12 and 3.13 on Windows x64
 (`win_amd64`) and Linux x86-64 (`manylinux_2_28_x86_64`, requiring glibc
 2.28 or newer). Match both CPython tags (`cp312` or `cp313`) and the OS.
 The wheels include the native extension and need no compiler. Compatibility
