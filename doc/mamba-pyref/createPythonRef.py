@@ -7,7 +7,7 @@
 # To make it work, you will need to install a Latex distribution on your 
 # computer (such as Miktex for Windows users) and make sure pdflatex program can
 # be found in the PATH on your system (try calling it on any command line to make
-# sure this is the case). The tool also uses the pydoc script.
+# sure this is the case). Use --tex-only to generate the TeX source without pdflatex.
 #
 # The script must be launched in its correct position inside the mamba source tree.
 # Mamba needs to be installed on your system for the script to work.
@@ -36,10 +36,11 @@
 #OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 #THE SOFTWARE.
 # 
+import argparse
 import os
-import sys
-import glob
+from pathlib import Path
 import pydoc
+import subprocess
 
 ################################################################################
 # Latex predefined beginning and ending
@@ -77,8 +78,6 @@ end = "\\end{document}"
 ################################################################################
 # Global variables
 ################################################################################
-VERSION = "Undef"
-PROVDOC = 'doc.txt'
 OUTDOC = 'mamba-pyref.tex'
 
 ################################################################################
@@ -153,16 +152,37 @@ def adaptAndtidyDesc(desc):
     if in_example:
         tidy_desc += "\\end{lstlisting}\n\n"
         
+    if in_list:
+        tidy_desc += "\\end{itemize}\n\n"
     return tidy_desc
 
 ################################################################################
 # The module information extraction
 ################################################################################
 # The function parses the pydoc output and produces a tex format of it.
-def extractModule(path):
-    f = open(path)
-    lines = f.readlines()
-    f.close()
+def pydoc_lines(text):
+    """Join multi-line function signatures emitted by recent pydoc versions."""
+    lines = iter(text.splitlines())
+    section = ""
+    for line in lines:
+        if line and not line.startswith(" "):
+            section = line
+        if (section == "FUNCTIONS" and line.startswith("    ")
+                and not line.startswith("     ") and line.endswith("(")):
+            parts = []
+            for part in lines:
+                if part.startswith("    )"):
+                    line += " ".join(parts) + part.strip()
+                    break
+                parts.append(part.strip())
+            else:
+                raise ValueError(f"Incomplete pydoc signature: {line}")
+        yield line
+
+
+def extractModule(name):
+    # Use plain pydoc text without terminal formatting or temporary files.
+    lines = pydoc_lines(pydoc.render_doc(name, renderer=pydoc.plaintext))
 
     sections = {
                 "NAME" : '',
@@ -179,7 +199,6 @@ def extractModule(path):
     in_klass_method_list = False
     in_klass_method_inherited = False
     for i,l in enumerate(lines):
-        l = l.replace('\n','')
         if l!='':
             if i>0 and l[0]!=' ':
                 in_section = l
@@ -249,9 +268,7 @@ def extractModule(path):
             linesout.append(s)
             s = adaptAndtidyDesc(k.desc.strip())+"\n\n"
             linesout.append(s)
-            meths = k.methods.keys()
-            meths.sort()
-            for m in meths:
+            for m in sorted(k.methods):
                 s = "\\paragraph{"+m+"}\n\n"
                 linesout.append(s)
                 s = adaptAndtidyDesc(k.methods[m].strip())+"\n\n"
@@ -277,40 +294,36 @@ def extractModule(path):
 ################################################################################
 # Main script
 ################################################################################
-# First moving to where the sources can be found
-# Listing all the interesting Python sourcesand returning to the original directory
-cwd = os.getcwd()
-os.chdir('../../src/python/packages')
-mod_mb = glob.glob(os.path.join('mamba','[!_]*.py')) # __init__.py is not catch
-mod_mb.remove(os.path.join('mamba','utils.py'))
-mod_mb.remove(os.path.join('mamba','error.py'))
-mod_mb.sort()
-mod_mb3D = glob.glob(os.path.join('mamba3D','[!_]*.py')) # __init__.py is not catch
-mod_mb3D.sort()
-os.chdir(cwd)
-# The file to document
-pyfile_list = mod_mb + mod_mb3D
-# Getting the version
-os.system('%s -c "import mamba; print(mamba.VERSION)" > %s' %(sys.executable, PROVDOC) )
-VERSION = open(PROVDOC).readlines()[0].strip()
-# Creating the tex file (all the lines)
-lines = [begin % (VERSION)]
-for f in pyfile_list:
-    os.system(sys.executable+' '+pydoc.__file__+' '+f.split('.')[0].replace('/','.').replace('\\','.')+' > '+PROVDOC)
-    lines = lines+extractModule(PROVDOC)
-os.system(sys.executable+' '+pydoc.__file__+' mambaDisplay > '+PROVDOC)
-os.system(sys.executable+' '+pydoc.__file__+' mambaDisplay.palette >> '+PROVDOC)
-lines = lines+extractModule(PROVDOC)
-os.system(sys.executable+' '+pydoc.__file__+' mambaDisplay.extra > '+PROVDOC)
-lines = lines+extractModule(PROVDOC)
-lines.append(end)
-print cwd
-# Removing byproducts
-os.remove(PROVDOC)
-# Writing the final tex file
-f = open(OUTDOC,'w')
-f.writelines(lines)
-f.close()
-#Creating the pdf
-for i in range(5):
-    os.system('pdflatex '+OUTDOC)
+def main():
+    parser = argparse.ArgumentParser(description="Generate the Mamba Python reference.")
+    parser.add_argument("--tex-only", action="store_true",
+                        help="write the TeX source without running pdflatex")
+    args = parser.parse_args()
+
+    import mamba
+
+    here = Path(__file__).resolve().parent
+    packages = here.parents[1] / "src" / "python" / "packages"
+    lines = [begin % mamba.VERSION]
+    for package in ("mamba", "mamba3D"):
+        for source in sorted((packages / package).glob("[!_]*.py")):
+            if package == "mamba" and source.stem in {"utils", "error"}:
+                continue
+            lines.extend(extractModule(f"{package}.{source.stem}"))
+    for name in ("mambaDisplay", "mambaDisplay.palette", "mambaDisplay.extra"):
+        lines.extend(extractModule(name))
+    lines.append(end)
+    (here / OUTDOC).write_text("".join(lines), encoding="utf-8")
+    print(here)
+
+    if not args.tex_only:
+        # Find the repository's mamba.sty and images, keeping default TeX paths.
+        env = os.environ.copy()
+        env["TEXINPUTS"] = str(here.parent / "style") + os.pathsep + env.get("TEXINPUTS", "")
+        for _ in range(5):
+            subprocess.run(["pdflatex", "-halt-on-error", "-interaction=nonstopmode", OUTDOC],
+                           cwd=here, env=env, check=True)
+
+
+if __name__ == "__main__":
+    main()
