@@ -38,6 +38,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <limits.h>
 #include <malloc.h>
 
 /****************************************/
@@ -128,7 +129,8 @@ typedef struct {
     PIX32 *EQ;
     /* Equivalence between corrected labels in an image */
     PIX32 *CEQ;
-    /* The greatest number of labels possible according to current image size */
+    /* Number of entries in EQ and in CEQ. Entry 0 is never used as a label, */
+    /* the tables thus accept the provisional labels 1 to maxEQ-1 */
     Uint32 maxEQ;
     /* Current label index (value given to the next label) */
     PIX32 current;
@@ -139,12 +141,13 @@ typedef struct {
 } MB_Label_struct;
 
 /* Label handling */
+MB_errcode MB_InitLabels(MB_Label_struct *labels, MB_Image *src, enum MB_grid_t grid);
 PIX32 MB_find_correct_label(MB_Label_struct *labels, PIX32 inlabel, PIX32 lblow, PIX32 lbhigh);
 PIX32 MB_find_above_label(MB_Label_struct *labels, PIX32 inlabel);
-void MB_TidyLabel(PLINE *plines_out,
-                  Uint32 bytes, Uint32 nb_lines,
-                  PIX32 lblow, PIX32 lbhigh,
-                  MB_Label_struct *labels);
+MB_errcode MB_TidyLabel(PLINE *plines_out,
+                        Uint32 bytes, Uint32 nb_lines,
+                        PIX32 lblow, PIX32 lbhigh,
+                        MB_Label_struct *labels);
 void MB3D_TidyLabel(MB3D_Image *dest,
                     PIX32 lblow, PIX32 lbhigh,
                     MB_Label_struct *labels);

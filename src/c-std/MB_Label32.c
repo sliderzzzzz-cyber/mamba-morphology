@@ -356,25 +356,11 @@ MB_errcode MB_Label32(MB_Image *src, MB_Image *dest, Uint32 lblow, Uint32 lbhigh
     PLINE *plines_in, *plines_out;
     MB_Label_struct labels;
     LABELGRIDFUNC *fn;
+    MB_errcode err;
     
     /* Initializing the algorithm parameters */
-    labels.current = 1;
-    labels.ccurrent = 1;
-    labels.nbObjs = 0;
-    labels.maxEQ = (src->width*src->height);
-    labels.EQ = MB_malloc(labels.maxEQ*sizeof(PIX32));
-    if(labels.EQ==NULL){
-        /* In case allocation goes wrong */
-        return MB_ERR_CANT_ALLOCATE_MEMORY;
-    } 
-    labels.CEQ = MB_malloc(labels.maxEQ*sizeof(PIX32));
-    if(labels.CEQ==NULL){
-        /* in case allocation goes wrong */
-        MB_free(labels.EQ);
-        return MB_ERR_CANT_ALLOCATE_MEMORY;
-    } 
-    MB_memset(labels.EQ, 0, labels.maxEQ*sizeof(PIX32));
-    MB_memset(labels.CEQ, 0, labels.maxEQ*sizeof(PIX32));
+    err = MB_InitLabels(&labels, src, grid);
+    if (err!=MB_NO_ERR) return err;
     
     /* The label image is reset */
     MB_ConSet(dest, 0);
@@ -389,14 +375,19 @@ MB_errcode MB_Label32(MB_Image *src, MB_Image *dest, Uint32 lblow, Uint32 lbhigh
     fn = SwitchTo[grid];
     fn(plines_out, plines_in, bytes_in, src->height, &labels);
 
-    MB_TidyLabel(plines_out, bytes_out, src->height, (PIX32) lblow, (PIX32) lbhigh, &labels);
+    err = MB_TidyLabel(plines_out, bytes_out, src->height, (PIX32) lblow, (PIX32) lbhigh, &labels);
     
-    *pNbobj = (Uint32) (labels.nbObjs);
+    if (err==MB_NO_ERR) {
+        *pNbobj = (Uint32) (labels.nbObjs);
+    } else {
+        /* No partial result is left in the label image */
+        MB_ConSet(dest, 0);
+    }
     
     /* Freeing the labels arrays */
     MB_free(labels.EQ);
     MB_free(labels.CEQ);
 
-    return MB_NO_ERR;
+    return err;
 }
 

@@ -147,8 +147,9 @@ A single value of 65,536 or more raises `ValueError` before Mamba creates or ove
 
 The [issue register](../KNOWN-ISSUES.md) separates open issues from fixes.
 Before measuring a dense binary mask or highly fragmented partition,
-avoid the affected 2D and 3D labelling paths, including indirect calls
-from measurement operators. Use an independently validated component
+avoid the affected labelling paths, including indirect calls from
+measurement operators. This applies to 3D labelling and, in the published
+2.1.0, to 2D labelling, since fixed on `master`. Use an independently validated component
 implementation with the same connectivity. The final count is not a
 memory-safety check ([KI-010](../KNOWN-ISSUES.md#ki-010),
 [KI-011](../KNOWN-ISSUES.md#ki-011)). Limit repeated 8-/32-bit 3D

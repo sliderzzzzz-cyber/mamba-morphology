@@ -21,6 +21,8 @@ def label(imIn, imOut, lblow=0, lbhigh=256, grid=mamba.DEFAULT_GRID):
     'lblow' and 'lbhigh' are used to restrain the possible values in the
     lower byte of 'imOut' pixel values. these values (and all their multiples of 
     256) are then reserved for another use (see Mamba User Manual for further details).
+    A MambaError is raised, and 'imOut' cleared, if this range does not leave a
+    distinct 32-bit value for each component.
     """
 
     err, nbobj = core.MB_Label(imIn.mbIm,imOut.mbIm, lblow, lbhigh, grid.id)
