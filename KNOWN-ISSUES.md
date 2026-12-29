@@ -1,10 +1,10 @@
 # Mamba Morphology issue register
 
-**Important limitations for quantitative work.** [3D labelling](#ki-011)
-may give incorrect labels and corrupt native memory on dense inputs.
-The published 2.1.0 has the same defect in [2D labelling](#ki-010), since
-fixed on `master`. Avoid the affected paths, including indirect measurement
-calls, for dense masks or highly fragmented partitions. A final component
+**Important limitations for quantitative work.** In the published 2.1.0,
+[2D labelling](#ki-010) and [3D labelling](#ki-011) may give incorrect labels
+and corrupt native memory on dense inputs. Both are fixed on `master`.
+In 2.1.0, avoid these paths, including indirect measurement calls, for
+dense masks or highly fragmented partitions. A final component
 count cannot protect against earlier out-of-bounds writes. [Repeated 3D
 labelling](#ki-012) can leak memory; [slice mutation](#ki-013) can invalidate
 C pointers. [Stack reuse](#ki-014), [reloading](#ki-015) and [failed
@@ -22,13 +22,12 @@ Keep the original and verify the pixel values independently before measurement.
 
 ## Open issues
 
-These 43 entries affect 2.1.0 or its accompanying Git examples and remain open on the development branch. The release had 21 open entries in its original register. [KI-010](#ki-010) and [KI-028](#ki-028) have since been fixed on `master`. The 24 additional reports document pre-existing behavior.
+These 42 entries affect 2.1.0 or its accompanying Git examples and remain open on the development branch. The release had 21 open entries in its original register. [KI-010](#ki-010), [KI-011](#ki-011) and [KI-028](#ki-028) have since been fixed on `master`. The 24 additional reports document pre-existing behavior.
 
 | ID | Operation or file | Origin | Severity | Status |
 | --- | --- | --- | --- | --- |
 | [KI-007](#ki-007) | Big-endian unsigned TIFF import | External (generated files); original file under investigation | Unrated | Open |
 | [KI-009](#ki-009) | Deflate-compressed big-endian int32 TIFF import | External (Pillow) | High | Open |
-| [KI-011](#ki-011) | label3D (8/32-bit) | Inherited | High | Open |
 | [KI-012](#ki-012) | label3D (8/32-bit memory leak) | Inherited | High | Open |
 | [KI-013](#ki-013) | image3DMb slice conversion/replacement | Inherited | High | Open |
 | [KI-014](#ki-014) | image3DMb.save/load | Inherited | High | Open |
@@ -201,21 +200,6 @@ signed measurements, retain the signed array for numerical analysis.
 ## Processing and data integrity
 
 The initial evidence for KI-010 through KI-026 came from internal RC3 review at [bcfb55a](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/bcfb55a40842ea5d7873e4675aff946dff7b1386), including Windows x64, CPython 3.13.18 and Pillow 13.0.0. Mechanisms remain in 2.1.0. Reproductions apply to the stated configurations. A precaution may change the result.
-
-### KI-011
-
-**3D labelling capacity.** High severity; inherited; high confidence
-(code and reviewer data); open. `label3D` on 8-/32-bit partitions can
-index past an N-entry EQ/CEQ table in `MB3D_Label8.c` and
-`MB3D_Label32.c` when N voxels require N temporary labels (numbering
-starts at 1). A 1,024-isolated-voxel case returned 1,023 or incorrect
-identities rather than all components, for both CUBIC and FCC. The
-capacity-minus-one control was correct. This risks memory corruption and
-wrong volumes. The binary 3D path is not implicated by this finding.
-
-**Precaution:** use a separately validated 3D component implementation;
-validate CUBIC and FCC connectivity separately. No verified safe general
-threshold; the final count cannot protect memory.
 
 ### KI-012
 
@@ -748,6 +732,7 @@ A completely foreground binary field with the default `FILLED` exterior stays fu
 | <a id="ki-005"></a>KI-005 | [2.1.0](CHANGELOG.md#210) | The source distribution includes both guides and the manual inputs. |
 | <a id="ki-008"></a>KI-008 | [2.1.0](CHANGELOG.md#210) | 32-bit PNG export preserves 0–65,535 and rejects higher values. Use TIFF above 65,535. |
 | <a id="ki-010"></a>KI-010 | [Unreleased](CHANGELOG.md#unreleased) | 2D `label` handles dense masks and partitions on both grids at 1, 8 and 32 bits without leaving its tables or exhausting the stack. Still present in 2.1.0. |
+| <a id="ki-011"></a>KI-011 | [Unreleased](CHANGELOG.md#unreleased) | `label3D` handles 8- and 32-bit volumes with up to one component per voxel on CUBIC and FCC without leaving its tables. [KI-012](#ki-012) remains open. Still present in 2.1.0. |
 | <a id="ki-028"></a>KI-028 | [Unreleased](CHANGELOG.md#unreleased) | [Normalized tracked text and defined Git attributes](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/f609c9bc686f890a9dce6c1fccaec3c481b8375f). Still present in 2.1.0. |
 
 ## Clarified behavior

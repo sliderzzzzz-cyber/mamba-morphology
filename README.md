@@ -7,10 +7,10 @@ a Python and C library for mathematical morphology.
 Version 2.1.0 is the first stable release of the fork. It modernizes Python packaging, preserves the original `import mamba` interface, fixes several inherited issues, and documents limitations for scientific use. RC2 was the only public pre-release of 2.1.0. See the [changelog](CHANGELOG.md#210) for changes since RC2.
 
 **Important limitations for quantitative work.** Dense isolated components can
-cause native memory corruption and incorrect labels in [label3D](KNOWN-ISSUES.md#ki-011)
-and, in the published 2.1.0, in [label](KNOWN-ISSUES.md#ki-010), including
-measurements that call them internally. The 2D defect is fixed on `master`.
-Avoid the affected paths on dense masks or highly fragmented partitions;
+cause native memory corruption and incorrect labels in the published 2.1.0,
+in [label](KNOWN-ISSUES.md#ki-010) and [label3D](KNOWN-ISSUES.md#ki-011), including
+measurements that call them internally. Both defects are fixed on `master`.
+In 2.1.0, avoid these paths on dense masks or highly fragmented partitions;
 checking the final count is not a memory-safety check. See also the
 [3D memory leaks](KNOWN-ISSUES.md#ki-012) and [slice consistency](KNOWN-ISSUES.md#ki-013),
 [mixed stacks](KNOWN-ISSUES.md#ki-014), [stale pixel bytes](KNOWN-ISSUES.md#ki-015),

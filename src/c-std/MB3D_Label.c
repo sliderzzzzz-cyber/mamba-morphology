@@ -59,6 +59,34 @@ const int fccPreDir[6][6][3] = {
 };
 
 /*
+ * Computes the number of entries needed in each label table for a 3D image.
+ *
+ * A voxel opens at most one provisional label. In 8-bit and 32-bit images
+ * every voxel can open one, whatever the grid. As the labels start at 1, the
+ * tables need one entry more than the number of voxels. Entry 0 must stay at
+ * zero because it is read for the neighbors without label.
+ *
+ * \param src the source 3D image where the object must be labelled
+ * \param pMaxEQ the number of entries
+ * \return MB_ERR_CANT_ALLOCATE_MEMORY if the size in bytes of a table cannot
+ * be given to the memory functions, MB_NO_ERR otherwise
+ */
+MB_errcode MB3D_LabelCapacity(MB3D_Image *src, Uint32 *pMaxEQ)
+{
+    /* The memory functions take their size as an int. A plane is checked */
+    /* first, so that the product by the length cannot overflow */
+    const Uint64 limit = INT_MAX/sizeof(PIX32);
+    Uint64 nb_voxels = ((Uint64) src->seq[0]->width)*src->seq[0]->height;
+
+    if (nb_voxels>=limit) return MB_ERR_CANT_ALLOCATE_MEMORY;
+    nb_voxels = nb_voxels*src->length;
+    if (nb_voxels>=limit) return MB_ERR_CANT_ALLOCATE_MEMORY;
+
+    *pMaxEQ = (Uint32) (nb_voxels+1);
+    return MB_NO_ERR;
+}
+
+/*
  * Tidies the label.
  * \param dest the label 3D image to tidy.
  * \param lblow the lowest value allowed for label on the low byte (must be inferior to lbhigh)

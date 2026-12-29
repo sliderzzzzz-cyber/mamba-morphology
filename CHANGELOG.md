@@ -4,7 +4,8 @@
 
 ### Fixed
 
-- [KI-010](KNOWN-ISSUES.md#ki-010) — 2D `label` could write past its tables on dense binary masks and highly fragmented 8-/32-bit partitions. The tables now follow the proven maximum number of provisional labels for each grid and depth. The root search no longer recurses, so long chains of merged labels cannot exhaust the stack. This search is shared with `label3D`; its results are unchanged and [KI-011](KNOWN-ISSUES.md#ki-011) and [KI-012](KNOWN-ISSUES.md#ki-012) remain open. Images too large for the memory functions return an allocation error. If `lblow` and `lbhigh` leave fewer distinct 32-bit labels than components, `label` raises `MambaError` and clears the output instead of repeating labels. New tests cover both grids and all depths. Still present in 2.1.0.
+- [KI-010](KNOWN-ISSUES.md#ki-010) — 2D `label` could write past its tables on dense binary masks and highly fragmented 8-/32-bit partitions. The tables now follow the proven maximum number of provisional labels for each grid and depth. The root search no longer recurses, so long chains of merged labels cannot exhaust the stack. This search is shared with `label3D`; its results are unchanged. Images too large for the memory functions return an allocation error. If `lblow` and `lbhigh` leave fewer distinct 32-bit labels than components, `label` raises `MambaError` and clears the output instead of repeating labels. New tests cover both grids and all depths. Still present in 2.1.0.
+- [KI-011](KNOWN-ISSUES.md#ki-011) — `label3D` could write past its tables on 8- and 32-bit volumes in which every voxel opened a provisional label. The tables now have one entry more than the number of voxels. At all depths, volumes too large for the memory functions return an allocation error. In 2.1.0 the table size could wrap around from 1024 × 1024 × 1024 voxels. New tests cover CUBIC and FCC. The memory leak [KI-012](KNOWN-ISSUES.md#ki-012) remains open. Still present in 2.1.0.
 - [KI-028](KNOWN-ISSUES.md#ki-028) — [f609c9b](https://github.com/sliderzzzzz-cyber/mamba-morphology/commit/f609c9bc686f890a9dce6c1fccaec3c481b8375f) normalized 104 CRLF and two mixed-ending text files and added Git attributes. Binary assets and the published 2.1.0 files are unchanged.
 
 ### Newly documented issues
@@ -23,6 +24,7 @@ The guides now distinguish measured values from encoded sizes and iteration coun
 ### Changes affecting numerical results
 
 - [KI-010](KNOWN-ISSUES.md#ki-010) — 2D `label` and the counting, measurement, partition and segmentation functions that call it. In 2.1.0, dense masks and highly fragmented partitions could lose components or give wrong labels and areas. These inputs now give one label per component. Inputs that stayed within the 2.1.0 tables keep the same label numbers. Recompute 2D results obtained from dense masks or fragmented partitions, because the final count does not show whether the old limit was exceeded.
+- [KI-011](KNOWN-ISSUES.md#ki-011) — `label3D` on 8- and 32-bit volumes. In 2.1.0, a volume needing as many provisional labels as voxels could lose a component or give wrong labels. It now gets one label per component. Other volumes smaller than 1024 × 1024 × 1024 voxels keep the same label numbers. Recompute results only for volumes with a separate component in every voxel, and any obtained from 1024 × 1024 × 1024 voxels or more.
 
 For future numerical changes, record the affected functions and conditions, the previous and new behavior, and whether existing results need recomputation.
 

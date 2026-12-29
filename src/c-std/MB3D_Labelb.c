@@ -241,13 +241,15 @@ MB_errcode MB3D_Labelb(MB3D_Image *src, MB3D_Image *dest,
                        enum MB3D_grid_t grid)
 {
     MB_Label_struct labels;
+    MB_errcode err;
     Uint32 z;
     
     /* Initializing the algorithm parameters */
     labels.current = 1;
     labels.ccurrent = 1;
     labels.nbObjs = 0;
-    labels.maxEQ = (src->seq[0]->width * src->seq[0]->height * src->length);
+    err = MB3D_LabelCapacity(src, &labels.maxEQ);
+    if (err!=MB_NO_ERR) return err;
     labels.EQ = MB_malloc(labels.maxEQ*sizeof(PIX32));
     if (labels.EQ==NULL) {
         /* In case allocation goes wrong */

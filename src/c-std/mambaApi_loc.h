@@ -148,6 +148,7 @@ MB_errcode MB_TidyLabel(PLINE *plines_out,
                         Uint32 bytes, Uint32 nb_lines,
                         PIX32 lblow, PIX32 lbhigh,
                         MB_Label_struct *labels);
+MB_errcode MB3D_LabelCapacity(MB3D_Image *src, Uint32 *pMaxEQ);
 void MB3D_TidyLabel(MB3D_Image *dest,
                     PIX32 lblow, PIX32 lbhigh,
                     MB_Label_struct *labels);
